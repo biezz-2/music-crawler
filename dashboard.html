@@ -81,15 +81,15 @@ footer{border-top:3px double var(--ink);margin-top:44px;padding:22px 0 40px;colo
 <section id="layanan"><h2><span class="no">§2</span>Lima layanan, satu domain</h2>
 <p class="sub">Salin URL-nya ke Stash Android (Settings → Add-ons) atau Laya (Sources). FLAC dan non-FLAC adalah dua addon terpisah agar kualitas tidak tercampur.</p>
 <div class="grid">
-<article class="card"><h3>FLAC</h3><div class="path">music-crawler.biezz.my.id/flac</div>
-<p>Lossless saja: konser etree, netlabel, 78 rpm/George Blood, taperssection, Wikimedia Commons. Manifest di <code>/flac/manifest.json</code>.</p>
-<button data-copy="https://music-crawler.biezz.my.id/flac">Salin URL</button></article>
-<article class="card"><h3>Non-FLAC</h3><div class="path">music-crawler.biezz.my.id/non-flac</div>
-<p>MP3/Ogg berlabel lossy apa adanya: netlabel, ccMixter, Audius, LibriVox, radio lama, arsip institusi.</p>
-<button data-copy="https://music-crawler.biezz.my.id/non-flac">Salin URL</button></article>
-<article class="card"><h3>Imersif / Atmos</h3><div class="path">music-crawler.biezz.my.id/atmos</div>
-<p>Demo resmi Dolby Atmos (butuh decoder Atmos), ambisonics/binaural CC dari Freesound &amp; Internet Archive — ambisonics bukan Atmos — plus link-out katalog IAA, 2L, Apple, TIDAL, Amazon, DTS:X, 360RA, Auro-3D. “Atmos Max” bukan format audio.</p>
-<button data-copy="https://music-crawler.biezz.my.id/atmos">Salin URL</button></article>
+<article class="card"><h3>FLAC</h3><div class="path">music-crawler.biezz.my.id/flac/manifest.json</div>
+<p>Lossless saja: konser etree, netlabel, 78 rpm/George Blood, taperssection, Wikimedia Commons. Mendukung <code>/search</code>, <code>/resolve</code>, dan <code>/stream</code>.</p>
+<button data-copy="https://music-crawler.biezz.my.id/flac/manifest.json">Salin URL</button></article>
+<article class="card"><h3>Non-FLAC</h3><div class="path">music-crawler.biezz.my.id/non-flac/manifest.json</div>
+<p>MP3/Ogg berlabel lossy apa adanya: netlabel, ccMixter, Audius, LibriVox, radio lama, arsip institusi. Mendukung <code>/search</code>, <code>/resolve</code>, dan <code>/stream</code>.</p>
+<button data-copy="https://music-crawler.biezz.my.id/non-flac/manifest.json">Salin URL</button></article>
+<article class="card"><h3>Imersif / Atmos</h3><div class="path">music-crawler.biezz.my.id/atmos/manifest.json</div>
+<p>Demo resmi Dolby Atmos (<code>eac3_joc</code>, butuh decoder Atmos), ambisonics/binaural CC dari Freesound &amp; Internet Archive — ambisonics bukan Atmos — plus link-out katalog IAA, 2L, Apple, TIDAL, Amazon, DTS:X, 360RA, Auro-3D. “Atmos Max” bukan format audio.</p>
+<button data-copy="https://music-crawler.biezz.my.id/atmos/manifest.json">Salin URL</button></article>
 <article class="card"><h3>Sampul</h3><div class="path">music-crawler.biezz.my.id/cover/</div>
 <p>Artwork saja per provider: <code>/cover/{ia|caa|deezer}/{id}</code>. Berguna walau sumbernya hanya bisa sampul.</p>
 <button data-copy="https://music-crawler.biezz.my.id/cover/">Salin URL</button></article>
@@ -119,7 +119,7 @@ footer{border-top:3px double var(--ink);margin-top:44px;padding:22px 0 40px;colo
 </section>
 
 <section id="pasang"><h2><span class="no">§5</span>Cara pasang</h2>
-<p class="sub"><strong>Stash Android:</strong> Settings → Add-ons → tambah addon → tempel URL <code>https://music-crawler.biezz.my.id/flac</code> (dan <code>/non-flac</code> bila mau). <strong>Laya:</strong> Sources → tambah addon dengan URL yang sama. Alias lama <code>flac.biezz.my.id</code> tetap hidup untuk instalasi sebelumnya.</p>
+<p class="sub"><strong>Stash Android &amp; Desktop:</strong> Settings → Add-ons → tambah addon → tempel URL <strong>dengan akhiran <code>/manifest.json</code></strong>: <code>https://music-crawler.biezz.my.id/flac/manifest.json</code> (opsional <code>/non-flac/manifest.json</code> atau <code>/atmos/manifest.json</code>). Jangan tempel URL root <code>/</code> karena menampilkan dashboard ini. <strong>Laya:</strong> Sources → tambah addon dengan URL yang sama. Alias lama <code>flac.biezz.my.id</code> tetap hidup untuk instalasi sebelumnya.</p>
 </section>
 
 <footer>
