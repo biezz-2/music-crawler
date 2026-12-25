@@ -331,15 +331,21 @@ func searchAtmos(q string, limit int) []Track {
 func manifestAtmos() map[string]any {
 	return map[string]any{
 		"id": "biezz.music-crawler.atmos", "name": "Music Crawler Imersif (Atmos/Ambisonics)",
-		"version": "3.0.0", "resources": []string{"search", "stream"},
+		"version": "3.2.0", "resources": []string{"search", "resolve", "stream"},
 		"allowDownloads": 0, "baseURL": baseURL + "/atmos",
 		"description": "Audio imersif legal: demo resmi Dolby Atmos (butuh decoder Atmos, " +
 			"tidak diputar sebagai Atmos di Stash), ambisonics/binaural CC dari Freesound " +
 			"(bila FREESOUND_TOKEN) dan Internet Archive (licenseurl CC saja) — ambisonics " +
 			"bukan Atmos — plus link-out katalog Immersive Audio Album, 2L, Apple, TIDAL, " +
 			"Amazon, DTS:X, 360 Reality Audio, Auro-3D. 'Atmos Max' bukan format audio.",
-		"settings": []any{map[string]any{"key": "format", "default": "all", "options": []any{
-			map[string]any{"value": "all"}, map[string]any{"value": "dolby-atmos"},
-			map[string]any{"value": "ambisonics"}, map[string]any{"value": "binaural"}}}},
+		"settings": []any{map[string]any{
+			"key": "format", "type": "select", "label": "Format Imersif", "default": "all",
+			"options": []any{
+				map[string]any{"value": "all", "label": "Semua format"},
+				map[string]any{"value": "dolby-atmos", "label": "Dolby Atmos"},
+				map[string]any{"value": "ambisonics", "label": "Ambisonics"},
+				map[string]any{"value": "binaural", "label": "Binaural"},
+			},
+		}},
 	}
 }

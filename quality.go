@@ -217,6 +217,7 @@ func applyFlacSpec(t Track, sp flacSpec, bitrateKbps int) {
 		t["bitDepth"] = sp.BitDepth
 	}
 	if sp.SampleRateHz > 0 {
+		t["sampleRate"] = sp.SampleRateHz
 		t["sampleRateHz"] = sp.SampleRateHz
 	}
 	if bitrateKbps > 0 {

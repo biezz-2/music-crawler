@@ -24,15 +24,15 @@ Live: https://music-crawler.biezz.my.id
 | `/meta/search`, `/meta/isrc`, `/meta/related` | Metadata MusicBrainz dan Deezer |
 | `/health` | Status layanan |
 
-Format addon mengikuti keluarga Laya dan Mornye: `/manifest.json`, `/search?q=`, `/stream/{id}`.
+Format addon mengikuti keluarga Laya dan Mornye: `/manifest.json`, `/search?q=`, `/resolve?title=&artist=`, `/stream/{id}`.
 
 ## Pasang di Stash
 
-Tambahkan URL addon di pengaturan Stash Android:
+Tambahkan URL addon **dengan akhiran `/manifest.json`** di pengaturan Stash (wajib untuk Stash Android agar tidak ditolak oleh parser URL; jangan gunakan URL root `/` karena mengembalikan HTML dashboard):
 
-- FLAC: `https://music-crawler.biezz.my.id/flac`
-- Non-FLAC: `https://music-crawler.biezz.my.id/non-flac`
-- Atmos: `https://music-crawler.biezz.my.id/atmos`
+- FLAC: `https://music-crawler.biezz.my.id/flac/manifest.json`
+- Non-FLAC: `https://music-crawler.biezz.my.id/non-flac/manifest.json`
+- Atmos: `https://music-crawler.biezz.my.id/atmos/manifest.json`
 
 Catatan jujur: lagu komersial di luar katalog legal publik akan jatuh ke fallback Stash. Badge FLAC di katalog bukan bukti lagu diputar sebagai FLAC.
 

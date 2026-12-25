@@ -545,6 +545,60 @@ func searchNonFlac(q string, colls []string, limit int) []Track {
 	})
 }
 
+func resolveBestTrack(tracks []Track, title, artist string) Track {
+	if len(tracks) == 0 {
+		return nil
+	}
+	titleToks := tokens(title)
+	artistToks := tokens(artist)
+	var best Track
+	bestMatch := -1.0
+	bestQual := -1
+	for _, t := range tracks {
+		if lo, ok := t["linkOut"].(bool); ok && lo {
+			continue
+		}
+		if p, ok := t["playableInStash"].(bool); ok && !p {
+			continue
+		}
+		if s(t["streamURL"]) == "" && s(t["id"]) == "" {
+			continue
+		}
+		tt := tokens(s(t["title"]) + " " + s(t["album"]))
+		at := tokens(s(t["artist"]))
+		titleHits := 0
+		for tok := range titleToks {
+			if tt[tok] {
+				titleHits++
+			}
+		}
+		artistHits := 0
+		for tok := range artistToks {
+			if at[tok] || tt[tok] {
+				artistHits++
+			}
+		}
+		if len(titleToks) > 0 && titleHits == 0 {
+			continue
+		}
+		if len(titleToks) == 0 && len(artistToks) > 0 && artistHits == 0 {
+			continue
+		}
+		matchScore := 0.0
+		if len(titleToks) > 0 {
+			matchScore += 2.0 * float64(titleHits) / float64(len(titleToks))
+		}
+		if len(artistToks) > 0 {
+			matchScore += 1.0 * float64(artistHits) / float64(len(artistToks))
+		}
+		qual := trackQualityScore(t)
+		if best == nil || matchScore > bestMatch || (matchScore == bestMatch && qual > bestQual) {
+			best, bestMatch, bestQual = t, matchScore, qual
+		}
+	}
+	return best
+}
+
 func streamInfo(tid string) map[string]any {
 	switch {
 	case strings.HasPrefix(tid, "wikimedia:"):
@@ -556,7 +610,7 @@ func streamInfo(tid string) map[string]any {
 	case strings.HasPrefix(tid, "dolby:"):
 		for _, d := range dolbyDemos {
 			if d.id == tid {
-				return map[string]any{"url": d.file, "format": "mp4", "codec": "eac3-joc",
+				return map[string]any{"url": d.file, "format": "mp4", "codec": "eac3_joc",
 					"container": "mp4", "manifest": "none", "encrypted": false,
 					"quality":         "Dolby Atmos (E-AC-3 JOC) " + d.layout + " — butuh decoder Atmos",
 					"immersiveFormat": "Dolby Atmos", "layout": d.layout,
@@ -610,6 +664,7 @@ func streamInfo(tid string) map[string]any {
 			out["bitDepth"] = spec.BitDepth
 		}
 		if spec.SampleRateHz > 0 {
+			out["sampleRate"] = spec.SampleRateHz
 			out["sampleRateHz"] = spec.SampleRateHz
 		}
 	}
@@ -648,18 +703,23 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 	enc.Encode(v)
 }
 func manifest(id, name, path, desc string, withQuality bool) map[string]any {
-	opts := []any{map[string]any{"value": "all"}}
+	opts := []any{map[string]any{"value": "all", "label": "Semua koleksi"}}
 	for _, c := range collections {
-		opts = append(opts, map[string]any{"value": c})
+		opts = append(opts, map[string]any{"value": c, "label": c})
 	}
 	settings := []any{}
 	if withQuality {
-		settings = append(settings, map[string]any{"key": "quality", "default": "flac",
-			"options": []any{map[string]any{"value": "flac"}}})
+		settings = append(settings, map[string]any{
+			"key": "quality", "type": "select", "label": "Kualitas Audio", "default": "flac",
+			"options": []any{map[string]any{"value": "flac", "label": "FLAC (lossless)"}},
+		})
 	}
-	settings = append(settings, map[string]any{"key": "collection", "default": "all", "options": opts})
-	return map[string]any{"id": id, "name": name, "version": "3.1.1",
-		"resources": []string{"search", "stream"}, "allowDownloads": 1,
+	settings = append(settings, map[string]any{
+		"key": "collection", "type": "select", "label": "Koleksi", "default": "all",
+		"options": opts,
+	})
+	return map[string]any{"id": id, "name": name, "version": "3.2.0",
+		"resources": []string{"search", "resolve", "stream"}, "allowDownloads": 1,
 		"baseURL": baseURL + path, "description": desc, "settings": settings}
 }
 
@@ -713,6 +773,33 @@ func handler(w http.ResponseWriter, r *http.Request) {
 			tracks = []Track{}
 		}
 		writeJSON(w, 200, map[string]any{"tracks": tracks})
+	case path == "/resolve" || path == "/flac/resolve" || path == "/non-flac/resolve" || path == "/music/resolve" || path == "/atmos/resolve":
+		title := strings.TrimSpace(qs.Get("title"))
+		artist := strings.TrimSpace(qs.Get("artist"))
+		q := strings.TrimSpace(qs.Get("q"))
+		if q == "" {
+			if artist != "" && title != "" && !strings.Contains(strings.ToLower(title), strings.ToLower(artist)) {
+				q = artist + " " + title
+			} else if title != "" {
+				q = title
+			} else {
+				q = artist
+			}
+		}
+		if q == "" {
+			writeJSON(w, 200, map[string]any{"item": nil})
+			return
+		}
+		colls := parseCollections(qs.Get("collection"))
+		var tracks []Track
+		if path == "/atmos/resolve" {
+			tracks = searchAtmos(q, 10)
+		} else if strings.HasPrefix(path, "/non-flac") || strings.HasPrefix(path, "/music") {
+			tracks = searchNonFlac(q, colls, 10)
+		} else {
+			tracks = searchFlac(q, colls, 10)
+		}
+		writeJSON(w, 200, map[string]any{"item": resolveBestTrack(tracks, title, artist)})
 	case strings.Contains(path, "/stream/"):
 		tid := path[strings.Index(path, "/stream/")+len("/stream/"):]
 		info := streamInfo(tid)
@@ -757,7 +844,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 		artist := strings.TrimPrefix(path, "/meta/related/")
 		writeJSON(w, 200, map[string]any{"artist": artist, "related": relatedArtists(artist, 10)})
 	case path == "/health":
-		writeJSON(w, 200, map[string]any{"ok": true, "version": "3.1.1", "runtime": "go",
+		writeJSON(w, 200, map[string]any{"ok": true, "version": "3.2.0", "runtime": "go",
 			"baseURL": baseURL, "collections": collections,
 			"providers": map[string]any{
 				"internetArchive": true, "wikimedia": true, "ccmixter": true, "audius": true,
