@@ -1,209 +1,1557 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8">
+<html lang="id">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>music-crawler — Arsip Audio Legal</title>
+<title>music-crawler: Indeks Audio Publik Legal</title>
 <meta name="description" content="Addon crawler FLAC dan non-FLAC dari katalog publik legal untuk Stash dan Laya.">
 <style>
-:root{--paper:#f3eee1;--paper2:#eae2cf;--ink:#1b1710;--mut:#6b6250;--line:#c9bda0;--red:#8a2b1d;--ochre:#b47a1e;--green:#3d6b35;--card:#faf6ea}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif}
-.mono,code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
-a{color:var(--red)}a:hover{text-decoration-thickness:2px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-header{border-bottom:3px double var(--ink);padding:34px 0 22px}
-.kicker{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--red)}
-h1{font-size:clamp(42px,8vw,84px);line-height:.95;margin:8px 0 6px;font-weight:900;letter-spacing:-.02em}
-h1 em{font-style:italic;color:var(--red)}
-.lede{font-size:clamp(17px,2.4vw,21px);max-width:42em;color:#37301f}
-.meta-row{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--mut)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ochre);vertical-align:baseline;margin-right:6px}
-.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
-nav{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
-nav a{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink);border:1px solid var(--ink);padding:6px 12px;border-radius:999px}
-nav a:hover{background:var(--ink);color:var(--paper)}
-section{padding:34px 0 8px}
-h2{font-size:clamp(26px,4vw,38px);margin:0 0 4px;line-height:1.1}
-h2 .no{color:var(--red);font-style:italic;margin-right:.35em}
-.sub{color:var(--mut);max-width:46em;margin:0 0 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--ink);box-shadow:4px 4px 0 var(--paper2),4px 4px 0 1px var(--line);padding:18px}
-.card h3{margin:0 0 2px;font-size:22px}
-.card .path{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--red);word-break:break-all}
-.card p{margin:10px 0 14px;font-size:15px;color:#37301f}
-button{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:8px 14px;cursor:pointer}
-button:hover{background:var(--red);border-color:var(--red)}
-button.ghost{background:transparent;color:var(--ink)}
-button.ghost:hover{background:var(--paper2)}
-.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.status div{background:var(--card);padding:14px}
-.status b{display:block;font-size:24px;line-height:1.1}
-.status span{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-form.search{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
-form.search input[type=search]{flex:1 1 260px;font:inherit;font-size:18px;padding:12px 14px;background:var(--card);border:1px solid var(--ink);color:var(--ink)}
-.seg{display:flex;border:1px solid var(--ink)}
-.seg button{background:transparent;color:var(--ink);border:0;padding:12px 16px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-#msg{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mut);min-height:1.4em;margin:12px 0}
-.tracks{display:grid;gap:0;border-top:1px solid var(--ink)}
-.track{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
-.track img{width:64px;height:64px;object-fit:cover;border:1px solid var(--ink);background:var(--paper2)}
-.track h4{margin:0;font-size:18px;line-height:1.25}
-.track .by{color:var(--mut);font-style:italic}
-.tags{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
-.track audio{width:100%;max-width:520px;height:34px;margin-top:8px}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;text-align:left;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
-td{border-bottom:1px solid var(--line);padding:12px 10px 12px 0;vertical-align:top}
-td:first-child{font-weight:bold;white-space:nowrap}
-.where{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.06em}
-footer{border-top:3px double var(--ink);margin-top:44px;padding:22px 0 40px;color:var(--mut);font-size:14px}
-@media(max-width:640px){td:first-child{white-space:normal}.track{grid-template-columns:48px 1fr}.track img{width:48px;height:48px}table{font-size:14px}}
-</style></head><body>
-<div class="wrap">
-<header>
-<div class="kicker">Katalog publik legal · Addon Stash / Laya</div>
-<h1>music-<em>crawler</em></h1>
-<p class="lede">Satu alamat untuk mencari dan memutar audio dari arsip publik: konser taper dan piringan 78 rpm dalam FLAC, netlabel dan audiobook dalam format lossy yang dilabeli jujur, lengkap dengan sampul dan metadata. Tanpa akun berbayar, tanpa bypass, lisensi ditampilkan per lagu.</p>
-<div class="meta-row">
-<span><span class="dot" id="dot"></span><span id="healthTxt">memeriksa status layanan…</span></span>
-<span id="ver"></span><span>music-crawler.biezz.my.id</span>
+:root{
+  --color-just-black:#0e100f;
+  --color-surface-cream:#fffce1;
+  --color-surface-50:#7c7c6f;
+  --color-surface-25:#42433d;
+  --color-off-black:#191919;
+  --color-shockingly-green:#0ae448;
+  --color-light-green:#abff84;
+  --gradient-green:linear-gradient(114.41deg,#0ae448 20.74%,#abff84 65.5%);
+  --color-orangey:#ff8709;
+  --color-pink:#fec5fb;
+  --color-lilac:#9d95ff;
+  --color-blue:#00bae2;
+  --color-core-green:#dfffd1;
+  --color-lipstick-pink:#f100cb;
+
+  --font-mori:'DM Sans','Inter Tight',ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --font-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+
+  --max-w:1280px;
+  --radius-card:8px;
+  --radius-pill:100px;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--color-just-black)}
+body{
+  margin:0;
+  background:var(--color-just-black);
+  color:var(--color-surface-cream);
+  font-family:var(--font-mori);
+  font-size:19px;
+  line-height:1.35;
+  letter-spacing:-0.01em;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--color-light-green);text-decoration:none;transition:opacity .15s ease}
+a:hover{opacity:.8;text-decoration:underline;text-underline-offset:4px}
+code,.mono{font-family:var(--font-mono);font-size:.88em}
+
+/* --- Announcement Bar --- */
+.announce{
+  width:100%;
+  border-bottom:1px solid var(--color-surface-25);
+  padding:10px 20px;
+  text-align:center;
+  font-size:14px;
+  line-height:1.4;
+  letter-spacing:-0.14px;
+  color:var(--color-surface-cream);
+}
+.announce span.hl{color:var(--color-shockingly-green);font-weight:600}
+.announce a{color:var(--color-shockingly-green);font-weight:600;margin-left:6px}
+
+/* --- Top Nav --- */
+.topbar{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:20px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  color:var(--color-surface-cream);
+  font-weight:600;
+  font-size:20px;
+  letter-spacing:-0.02em;
+  text-decoration:none;
+}
+.brand:hover{opacity:1;text-decoration:none}
+.brand-mark{
+  width:12px;height:12px;border-radius:50%;
+  background:var(--gradient-green);
+  flex-shrink:0;
+}
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:6px 20px;
+  flex-wrap:wrap;
+}
+.nav-links a{
+  color:var(--color-surface-50);
+  font-size:16px;
+  font-weight:400;
+  line-height:1.15;
+  padding:8px 0;
+  text-decoration:none;
+}
+.nav-links a:hover{color:var(--color-surface-cream);opacity:1;text-decoration:none}
+.nav-links a.c-flac:hover{color:var(--color-shockingly-green)}
+.nav-links a.c-nonflac:hover{color:var(--color-orangey)}
+.nav-links a.c-atmos:hover{color:var(--color-pink)}
+.nav-links a.c-meta:hover{color:var(--color-lilac)}
+.nav-links a.c-cover:hover{color:var(--color-blue)}
+
+/* --- Buttons (Outlined Only) --- */
+.pill{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:transparent;
+  color:var(--color-surface-cream);
+  border:1px solid var(--color-surface-cream);
+  border-radius:var(--radius-pill);
+  padding:14px 24px;
+  font-family:var(--font-mori);
+  font-size:17px;
+  font-weight:600;
+  line-height:1.05;
+  letter-spacing:-0.01em;
+  cursor:pointer;
+  transition:opacity .15s ease,transform .15s ease;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.pill:hover{opacity:.82;text-decoration:none}
+.pill:active{transform:scale(.97)}
+.pill-sm{padding:10px 18px;font-size:15px}
+.pill-green{
+  border:1.5px solid transparent;
+  background:
+    linear-gradient(var(--color-just-black),var(--color-just-black)) padding-box,
+    var(--gradient-green) border-box;
+  color:var(--color-surface-cream);
+}
+
+/* --- Hero (Full-bleed Interactive Stage) --- */
+.hero{
+  position:relative;
+  width:100%;
+  min-height:clamp(460px,64vw,660px);
+  padding:48px 24px 68px;
+  overflow:hidden;
+  border-bottom:1px solid var(--color-surface-25);
+  touch-action:pan-y;
+}
+#heroRipples{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:1;
+}
+.hero-inner{
+  position:relative;
+  z-index:3;
+  pointer-events:none;
+}
+.hero-inner a,.hero-inner button{pointer-events:auto}
+.hero-kicker{
+  max-width:var(--max-w);
+  margin:0 auto 20px;
+  font-size:16px;
+  font-weight:400;
+  color:var(--color-surface-cream);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+.health-inline{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--color-surface-50);
+  font-size:15px;
+  pointer-events:auto;
+}
+.hero-hint{
+  font-size:13px;
+  color:var(--color-surface-50);
+  font-family:var(--font-mono);
+}
+.dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--color-orangey);
+  display:inline-block;
+  transition:transform .2s ease;
+}
+.dot.ok{background:var(--color-shockingly-green)}
+.dot.bad{background:var(--color-lipstick-pink)}
+.dot.ping{transform:scale(1.6)}
+
+.hero-title{
+  margin:0;
+  font-size:clamp(58px,14.8vw,224px);
+  font-weight:600;
+  line-height:0.9;
+  letter-spacing:-0.03em;
+  color:var(--color-surface-cream);
+  text-align:left;
+  user-select:none;
+  position:relative;
+  z-index:3;
+}
+.hero-title .accent{
+  background:var(--gradient-green);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+/* Interactive Draggable/Spring 3D Organic Objects */
+.orb{
+  position:absolute;
+  z-index:2;
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
+  will-change:transform;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:filter .2s ease;
+}
+.orb:active{cursor:grabbing}
+.orb:hover{filter:brightness(1.09)}
+.orb-label{
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--color-just-black);
+  background:rgba(255,252,225,.82);
+  padding:4px 9px;
+  border-radius:999px;
+  opacity:0;
+  transform:translateY(6px);
+  transition:opacity .18s ease,transform .18s ease;
+  pointer-events:none;
+  white-space:nowrap;
+}
+.orb:hover .orb-label,.orb.active .orb-label{opacity:1;transform:translateY(0)}
+
+.orb-spatial{
+  width:clamp(190px,24vw,340px);
+  height:clamp(130px,16vw,220px);
+  background:radial-gradient(circle at 28% 30%,#fffce1 0%,var(--color-pink) 24%,var(--color-lilac) 60%,var(--color-blue) 100%);
+  border-radius:62% 38% 46% 54% / 58% 44% 56% 42%;
+  opacity:.93;
+}
+.orb-core{
+  width:clamp(118px,14vw,196px);
+  height:clamp(118px,14vw,196px);
+  background:radial-gradient(circle at 32% 28%,var(--color-core-green) 0%,var(--color-light-green) 36%,var(--color-shockingly-green) 100%);
+  border-radius:48% 52% 60% 40% / 54% 42% 58% 46%;
+  opacity:.9;
+}
+.orb-signal{
+  width:clamp(84px,10vw,136px);
+  height:clamp(84px,10vw,136px);
+  background:radial-gradient(circle at 35% 30%,#ffe4a8 0%,var(--color-orangey) 62%,var(--color-lipstick-pink) 100%);
+  border-radius:55% 45% 42% 58% / 48% 56% 44% 52%;
+  opacity:.86;
+}
+
+.hero-bottom{
+  max-width:var(--max-w);
+  margin:40px auto 0;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:28px;
+  flex-wrap:wrap;
+  position:relative;
+  z-index:3;
+}
+.hero-lede{
+  margin:0;
+  max-width:34em;
+  font-size:clamp(18px,2.1vw,23px);
+  line-height:1.38;
+  letter-spacing:-0.01em;
+  color:var(--color-surface-cream);
+}
+.hero-cta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:center;
+}
+
+/* --- Main Sections --- */
+.container{
+  max-width:var(--max-w);
+  margin:0 auto;
+  padding:0 24px;
+}
+section.band{
+  padding:80px 0;
+  border-bottom:1px solid var(--color-surface-25);
+}
+.eyebrow{
+  font-size:17px;
+  font-weight:400;
+  color:var(--color-surface-cream);
+  margin:0 0 18px;
+  letter-spacing:-0.01em;
+}
+.section-h{
+  margin:0 0 16px;
+  font-size:clamp(36px,6vw,66px);
+  font-weight:600;
+  line-height:1.08;
+  letter-spacing:-0.018em;
+  color:var(--color-surface-cream);
+}
+.section-sub{
+  margin:0 0 40px;
+  max-width:44em;
+  font-size:clamp(16px,1.8vw,20px);
+  line-height:1.4;
+  color:var(--color-surface-50);
+}
+
+/* --- Live Status Grid --- */
+.stat-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(175px,1fr));
+  gap:16px;
+}
+.stat-card{
+  background:var(--color-off-black);
+  border-radius:var(--radius-card);
+  padding:24px;
+  border:1px solid var(--color-surface-25);
+}
+.stat-val{
+  font-size:clamp(32px,4vw,44px);
+  font-weight:600;
+  line-height:1.05;
+  letter-spacing:-0.02em;
+  color:var(--color-surface-cream);
+  margin-bottom:8px;
+}
+.stat-val.green{color:var(--color-light-green)}
+.stat-lbl{
+  font-size:14px;
+  color:var(--color-surface-50);
+  letter-spacing:-0.14px;
+}
+
+/* --- Tool Feature Blocks (Interactive Instruments) --- */
+.feature-row{
+  display:grid;
+  grid-template-columns:minmax(280px,460px) 1fr;
+  gap:48px;
+  padding:52px 0;
+  border-top:1px solid var(--color-surface-25);
+  align-items:center;
+}
+.feature-row:first-of-type{border-top:0;padding-top:16px}
+.instrument{
+  position:relative;
+  aspect-ratio:16/10;
+  border-radius:var(--radius-card);
+  background:var(--color-off-black);
+  border:1px solid var(--color-surface-25);
+  overflow:hidden;
+  cursor:crosshair;
+  user-select:none;
+  touch-action:none;
+  transition:border-color .2s ease;
+}
+.instrument canvas{
+  display:block;
+  width:100%;
+  height:100%;
+}
+.instrument:hover.i-flac{border-color:rgba(10,228,72,.55)}
+.instrument:hover.i-nonflac{border-color:rgba(255,135,9,.55)}
+.instrument:hover.i-atmos{border-color:rgba(254,197,251,.55)}
+.instrument:hover.i-cover{border-color:rgba(0,186,226,.55)}
+.instrument:hover.i-meta{border-color:rgba(157,149,255,.55)}
+.inst-hud{
+  position:absolute;
+  left:12px;
+  right:12px;
+  bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  pointer-events:none;
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--color-surface-50);
+}
+.inst-readout{
+  color:var(--color-surface-cream);
+  background:rgba(14,16,15,.82);
+  border:1px solid var(--color-surface-25);
+  border-radius:999px;
+  padding:3px 10px;
+}
+
+/* Cover 3D Sleeve Stack */
+.cover-stage{
+  perspective:900px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
+  cursor:pointer;
+}
+.sleeve-stack{
+  position:relative;
+  width:168px;
+  height:168px;
+  transform-style:preserve-3d;
+  transition:transform .12s ease-out;
+}
+.sleeve{
+  position:absolute;
+  inset:0;
+  border-radius:10px;
+  border:1px solid rgba(255,252,225,.28);
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;
+  backface-visibility:hidden;
+}
+.sleeve .s-tag{
+  font-family:var(--font-mono);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:rgba(14,16,15,.78);
+  font-weight:700;
+}
+.sleeve .s-name{
+  font-size:20px;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  color:#0e100f;
+}
+.sleeve .s-url{
+  font-family:var(--font-mono);
+  font-size:10px;
+  color:rgba(14,16,15,.72);
+}
+.sleeve[data-slot="0"]{z-index:4;transform:translate3d(0,0,28px) rotate(-2deg);opacity:1}
+.sleeve[data-slot="1"]{z-index:3;transform:translate3d(18px,-10px,6px) rotate(5deg);opacity:.86}
+.sleeve[data-slot="2"]{z-index:2;transform:translate3d(-18px,10px,-14px) rotate(-7deg);opacity:.66}
+.sleeve[data-slot="3"]{z-index:1;transform:translate3d(26px,14px,-32px) rotate(9deg);opacity:.44}
+
+.s-ia{background:radial-gradient(circle at 24% 22%,#e4fbff 0%,var(--color-blue) 62%,#006284 100%)}
+.s-caa{background:radial-gradient(circle at 24% 22%,#fffce1 0%,var(--color-pink) 58%,var(--color-lilac) 100%)}
+.s-deezer{background:radial-gradient(circle at 24% 22%,#eceaff 0%,var(--color-lilac) 62%,#4b3fc4 100%)}
+.s-subsonic{background:radial-gradient(circle at 24% 22%,var(--color-core-green) 0%,var(--color-light-green) 45%,var(--color-shockingly-green) 100%)}
+
+.feature-label{
+  font-size:22px;
+  font-weight:600;
+  margin:0 0 10px;
+  letter-spacing:-0.015em;
+}
+.lbl-flac{color:var(--color-shockingly-green)}
+.lbl-nonflac{color:var(--color-orangey)}
+.lbl-atmos{color:var(--color-pink)}
+.lbl-cover{color:var(--color-blue)}
+.lbl-meta{color:var(--color-lilac)}
+
+.feature-title{
+  margin:0 0 14px;
+  font-size:clamp(28px,3.4vw,44px);
+  font-weight:600;
+  line-height:1.12;
+  letter-spacing:-0.018em;
+  color:var(--color-surface-cream);
+}
+.feature-desc{
+  margin:0 0 18px;
+  font-size:19px;
+  line-height:1.45;
+  color:var(--color-surface-50);
+  max-width:40em;
+}
+.endpoint-line{
+  display:inline-block;
+  font-family:var(--font-mono);
+  font-size:13px;
+  color:var(--color-surface-cream);
+  background:var(--color-off-black);
+  border:1px solid var(--color-surface-25);
+  border-radius:var(--radius-card);
+  padding:8px 12px;
+  margin-bottom:20px;
+  word-break:break-all;
+}
+
+/* --- Search Sandbox --- */
+.search-bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  align-items:center;
+  margin-bottom:20px;
+}
+.search-input{
+  flex:1 1 280px;
+  background:var(--color-off-black);
+  color:var(--color-surface-cream);
+  border:1px solid var(--color-surface-25);
+  border-radius:var(--radius-pill);
+  padding:15px 22px;
+  font-family:var(--font-mori);
+  font-size:18px;
+  outline:none;
+  transition:border-color .15s ease;
+}
+.search-input:focus{border-color:var(--color-surface-cream)}
+.search-input::placeholder{color:var(--color-surface-50)}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg button{
+  background:transparent;
+  color:var(--color-surface-50);
+  border:1px solid var(--color-surface-25);
+  border-radius:var(--radius-pill);
+  padding:13px 18px;
+  font-family:var(--font-mori);
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.seg button:hover{color:var(--color-surface-cream);border-color:var(--color-surface-cream)}
+.seg button[aria-pressed="true"].k-flac{color:var(--color-shockingly-green);border-color:var(--color-shockingly-green)}
+.seg button[aria-pressed="true"].k-nonflac{color:var(--color-orangey);border-color:var(--color-orangey)}
+.seg button[aria-pressed="true"].k-atmos{color:var(--color-pink);border-color:var(--color-pink)}
+#msg{font-size:15px;color:var(--color-surface-50);margin:0 0 20px;min-height:1.4em}
+.tracks{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  gap:20px;
+}
+.track-card{
+  background:var(--color-off-black);
+  border:1px solid var(--color-surface-25);
+  border-radius:var(--radius-card);
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.track-top{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center}
+.track-top img{
+  width:64px;height:64px;object-fit:cover;border-radius:8px;
+  background:var(--color-just-black);border:1px solid var(--color-surface-25);
+}
+.track-tag{
+  font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
+  color:var(--color-light-green);margin-bottom:4px;
+}
+.track-title{margin:0;font-size:18px;font-weight:600;line-height:1.25;color:var(--color-surface-cream)}
+.track-artist{font-size:15px;color:var(--color-surface-50)}
+.track-meta{font-size:14px;color:var(--color-surface-50);display:flex;gap:12px;flex-wrap:wrap}
+.track-card audio{width:100%;height:34px}
+
+/* --- Provider Table --- */
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{
+  text-align:left;font-size:13px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--color-surface-50);
+  border-bottom:1px solid var(--color-surface-25);padding:12px 14px 12px 0;
+}
+td{
+  border-bottom:1px solid var(--color-surface-25);padding:16px 14px 16px 0;
+  vertical-align:top;color:var(--color-surface-cream);
+}
+td.muted{color:var(--color-surface-50)}
+td.name{font-weight:600;white-space:nowrap}
+.badge{
+  display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;
+  border-radius:var(--radius-pill);border:1px solid var(--color-surface-25);white-space:nowrap;
+}
+.badge.b-flac{color:var(--color-shockingly-green);border-color:rgba(10,228,72,.45)}
+.badge.b-nonflac{color:var(--color-orangey);border-color:rgba(255,135,9,.45)}
+.badge.b-atmos{color:var(--color-pink);border-color:rgba(254,197,251,.45)}
+.badge.b-cover{color:var(--color-blue);border-color:rgba(0,186,226,.45)}
+.badge.b-meta{color:var(--color-lilac);border-color:rgba(157,149,255,.45)}
+
+/* --- Install Box --- */
+.install-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.install-card{
+  background:var(--color-off-black);border:1px solid var(--color-surface-25);
+  border-radius:var(--radius-card);padding:24px;
+}
+.install-card h3{margin:0 0 10px;font-size:22px;font-weight:600;color:var(--color-surface-cream)}
+.install-card p{margin:0 0 16px;font-size:16px;line-height:1.45;color:var(--color-surface-50)}
+
+/* --- Footer --- */
+footer{
+  background:var(--color-off-black);border-top:1px solid var(--color-surface-25);
+  padding:64px 24px 56px;
+}
+.footer-inner{max-width:var(--max-w);margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
+.footer-brand{font-size:28px;font-weight:600;letter-spacing:-0.02em;margin:0 0 12px}
+.footer-copy{font-size:15px;line-height:1.5;color:var(--color-surface-50);max-width:38em;margin:0 0 14px}
+.footer-col h4{margin:0 0 14px;font-size:14px;font-weight:600;color:var(--color-surface-cream);letter-spacing:.02em}
+.footer-col a{display:block;color:var(--color-surface-50);font-size:15px;padding:5px 0;text-decoration:none}
+.footer-col a:hover{color:var(--color-surface-cream);opacity:1}
+
+@media(max-width:900px){
+  .feature-row{grid-template-columns:1fr;gap:24px;padding:36px 0}
+  .footer-inner{grid-template-columns:1fr}
+  td.name{white-space:normal}
+}
+@media(max-width:600px){
+  body{font-size:17px}
+  .hero{padding:28px 16px 48px}
+  .container{padding:0 16px}
+  section.band{padding:56px 0}
+  .topbar{padding:16px}
+  .tracks{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="announce">
+  <span class="hl">v3.2.0</span>: Endpoint <code>/resolve</code> aktif untuk Stash Desktop dan Android.
+  Gunakan akhiran <code>/manifest.json</code> saat memasang addon.
+  <a href="#pasang">Lihat panduan →</a>
 </div>
+
+<div class="topbar">
+  <a class="brand" href="#">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span>music-crawler</span>
+  </a>
+  <nav class="nav-links" aria-label="Navigasi utama">
+    <a href="#layanan" class="c-flac">FLAC</a>
+    <a href="#layanan" class="c-nonflac">Non-FLAC</a>
+    <a href="#layanan" class="c-atmos">Atmos</a>
+    <a href="#layanan" class="c-cover">Sampul</a>
+    <a href="#layanan" class="c-meta">Metadata</a>
+    <a href="#coba">Coba cari</a>
+    <a href="#provider">Provider</a>
+    <a href="#pasang" class="pill pill-sm pill-green">Pasang Addon</a>
+  </nav>
+</div>
+
+<header class="hero" id="heroStage">
+  <canvas id="heroRipples" aria-hidden="true"></canvas>
+
+  <!-- 3 Interactive Physics Orbs -->
+  <div class="orb orb-spatial" id="orbSpatial" role="button" tabindex="0" aria-label="Geser atau klik orb spasial untuk gelombang akustik">
+    <span class="orb-label">Seret · Klik: Ripple</span>
+  </div>
+  <div class="orb orb-core" id="orbCore" role="button" tabindex="0" aria-label="Klik core hijau untuk ping /health">
+    <span class="orb-label" id="coreLabel">Klik: Ping /health</span>
+  </div>
+  <div class="orb orb-signal" id="orbSignal" role="button" tabindex="0" aria-label="Geser atau klik node sinyal untuk ganti tier sampel">
+    <span class="orb-label" id="signalLabel">Klik: Pulse Tier</span>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-kicker">
+      <span>{ Katalog Publik Legal · Stash &amp; Laya }</span>
+      <span class="health-inline">
+        <span class="dot" id="dot"></span>
+        <span id="healthTxt">memeriksa status layanan…</span>
+        <span id="ver"></span>
+        <span class="hero-hint" id="pingMs"></span>
+      </span>
+    </div>
+
+    <h1 class="hero-title">
+      music-<br><span class="accent">crawler</span>
+    </h1>
+
+    <div class="hero-bottom">
+      <p class="hero-lede">
+        Cari dan putar audio dari arsip publik lewat satu domain. Konser taper dan piringan 78 rpm tersedia dalam FLAC, sedangkan rilisan netlabel dan audiobook memakai format lossy berlabel jelas. Sampul dan metadata ikut dikirim dalam respons yang sama.
+      </p>
+      <div class="hero-cta">
+        <button class="pill pill-green" data-copy="https://music-crawler.biezz.my.id/flac/manifest.json">Salin URL FLAC</button>
+        <a class="pill" href="#coba">Coba Cari Langsung</a>
+      </div>
+    </div>
+  </div>
 </header>
-<nav>
-<a href="#layanan">Layanan</a><a href="#coba">Coba cari</a><a href="#provider">Provider &amp; kredit</a><a href="#pasang">Cara pasang</a><a href="/health">/health</a>
-</nav>
 
-<section id="status"><h2><span class="no">§1</span>Status layanan</h2>
-<p class="sub">Dibaca langsung dari <code>/health</code> saat halaman dibuka.</p>
-<div class="status" id="statusGrid"><div><b>—</b><span>memuat</span></div></div>
+<section class="band" id="status">
+  <div class="container">
+    <p class="eyebrow">{ Status Layanan }</p>
+    <div class="stat-grid" id="statusGrid">
+      <div class="stat-card"><div class="stat-val">...</div><div class="stat-lbl">memuat /health</div></div>
+    </div>
+  </div>
 </section>
 
-<section id="layanan"><h2><span class="no">§2</span>Lima layanan, satu domain</h2>
-<p class="sub">Salin URL-nya ke Stash Android (Settings → Add-ons) atau Laya (Sources). FLAC dan non-FLAC adalah dua addon terpisah agar kualitas tidak tercampur.</p>
-<div class="grid">
-<article class="card"><h3>FLAC</h3><div class="path">music-crawler.biezz.my.id/flac/manifest.json</div>
-<p>Lossless saja: konser etree, netlabel, 78 rpm/George Blood, taperssection, Wikimedia Commons. Mendukung <code>/search</code>, <code>/resolve</code>, dan <code>/stream</code>.</p>
-<button data-copy="https://music-crawler.biezz.my.id/flac/manifest.json">Salin URL</button></article>
-<article class="card"><h3>Non-FLAC</h3><div class="path">music-crawler.biezz.my.id/non-flac/manifest.json</div>
-<p>MP3/Ogg berlabel lossy apa adanya: netlabel, ccMixter, Audius, LibriVox, radio lama, arsip institusi. Mendukung <code>/search</code>, <code>/resolve</code>, dan <code>/stream</code>.</p>
-<button data-copy="https://music-crawler.biezz.my.id/non-flac/manifest.json">Salin URL</button></article>
-<article class="card"><h3>Imersif / Atmos</h3><div class="path">music-crawler.biezz.my.id/atmos/manifest.json</div>
-<p>Demo resmi Dolby Atmos (<code>eac3_joc</code>, butuh decoder Atmos), ambisonics/binaural CC dari Freesound &amp; Internet Archive — ambisonics bukan Atmos — plus link-out katalog IAA, 2L, Apple, TIDAL, Amazon, DTS:X, 360RA, Auro-3D. “Atmos Max” bukan format audio.</p>
-<button data-copy="https://music-crawler.biezz.my.id/atmos/manifest.json">Salin URL</button></article>
-<article class="card"><h3>Sampul</h3><div class="path">music-crawler.biezz.my.id/cover/</div>
-<p>Artwork saja per provider: <code>/cover/{ia|caa|deezer}/{id}</code>. Berguna walau sumbernya hanya bisa sampul.</p>
-<button data-copy="https://music-crawler.biezz.my.id/cover/">Salin URL</button></article>
-<article class="card"><h3>Metadata</h3><div class="path">music-crawler.biezz.my.id/meta/</div>
-<p><code>/meta/search</code>, <code>/meta/isrc/{isrc}</code>, <code>/meta/related/{artist}</code> dari MusicBrainz dan Deezer.</p>
-<button data-copy="https://music-crawler.biezz.my.id/meta/">Salin URL</button></article>
-</div></section>
+<section class="band" id="layanan">
+  <div class="container">
+    <p class="eyebrow">{ Lima Layanan, Satu Domain }</p>
+    <h2 class="section-h">Lima layanan terpisah<br>dalam satu domain.</h2>
+    <p class="section-sub">Setiap panel menunjukkan perilaku format audionya. Geser kursor, klik, atau seret untuk mencoba, lalu salin URL <code>/manifest.json</code> ke Stash.</p>
 
-<section id="coba"><h2><span class="no">§3</span>Coba cari langsung</h2>
-<p class="sub">Pencarian uji ke endpoint yang sama dipakai Stash. Hasil pertama bisa lambat karena metadata arsip diambil saat itu juga; berikutnya dari cache.</p>
-<form class="search" id="searchForm">
-<input type="search" id="q" value="grateful dead" aria-label="Kata kunci pencarian" placeholder="artis atau judul…">
-<div class="seg" role="group" aria-label="Jenis katalog">
-<button type="button" id="segFlac" aria-pressed="true">FLAC</button>
-<button type="button" id="segNon" aria-pressed="false">Non-FLAC</button><button type="button" id="segAtmos" aria-pressed="false">Atmos</button></div>
-<button type="submit">Cari</button>
-</form>
-<p id="msg" role="status"></p>
-<div class="tracks" id="results"></div>
+    <!-- 1. FLAC: Lossless Harmonic Waveform -->
+    <article class="feature-row">
+      <div class="instrument i-flac" id="instFlac" title="Geser kursor untuk mengubah frekuensi/amplitudo; klik untuk ganti tier resolusi">
+        <canvas id="canvasFlac"></canvas>
+        <div class="inst-hud">
+          <span>Geser: Freq/Amp · Klik: Tier</span>
+          <span class="inst-readout" id="flacReadout">FLAC 24-bit/192 kHz</span>
+        </div>
+      </div>
+      <div>
+        <div class="feature-label lbl-flac">FLAC</div>
+        <h3 class="feature-title">Audio lossless, diurutkan dari resolusi tertinggi.</h3>
+        <p class="feature-desc">Mencakup konser etree, netlabel, piringan 78 rpm dari George Blood, taperssection, Wikimedia Commons, dan server Subsonic milikmu bila dikonfigurasi. Endpoint tersedia di <code>/search</code>, <code>/resolve</code>, dan <code>/stream</code>.</p>
+        <div class="endpoint-line">https://music-crawler.biezz.my.id/flac/manifest.json</div><br>
+        <button class="pill pill-sm pill-green" data-copy="https://music-crawler.biezz.my.id/flac/manifest.json">Salin manifest FLAC</button>
+      </div>
+    </article>
+
+    <!-- 2. Non-FLAC: Lossy Stepped EQ Spectrum -->
+    <article class="feature-row">
+      <div class="instrument i-nonflac" id="instNonFlac" title="Sapukan kursor di atas bar EQ; klik untuk ganti codec lossy">
+        <canvas id="canvasNonFlac"></canvas>
+        <div class="inst-hud">
+          <span>Sapukan: EQ · Klik: Codec</span>
+          <span class="inst-readout" id="nonFlacReadout">MP3 320 kbps (lossy)</span>
+        </div>
+      </div>
+      <div>
+        <div class="feature-label lbl-nonflac">Non-FLAC</div>
+        <h3 class="feature-title">Audio MP3 dan Ogg dengan label lossy.</h3>
+        <p class="feature-desc">Mengambil katalog netlabel, ccMixter, Audius, LibriVox, Library of Congress, Europeana, Gallica, Jamendo, dan Podcast Index. Setiap item tetap mencantumkan format lossy aslinya dan mendukung <code>/search</code>, <code>/resolve</code>, dan <code>/stream</code>.</p>
+        <div class="endpoint-line">https://music-crawler.biezz.my.id/non-flac/manifest.json</div><br>
+        <button class="pill pill-sm" data-copy="https://music-crawler.biezz.my.id/non-flac/manifest.json">Salin manifest non-FLAC</button>
+      </div>
+    </article>
+
+    <!-- 3. Atmos: 3D Spatial Soundfield Dome -->
+    <article class="feature-row">
+      <div class="instrument i-atmos" id="instAtmos" title="Geser atau seret objek audio di dalam kubah 7.1.4; klik untuk ping sweep">
+        <canvas id="canvasAtmos"></canvas>
+        <div class="inst-hud">
+          <span>Geser: Posisi Objek · Klik: Sweep</span>
+          <span class="inst-readout" id="atmosReadout">AZ 35° · 7.1.4 · eac3_joc</span>
+        </div>
+      </div>
+      <div>
+        <div class="feature-label lbl-atmos">Imersif / Atmos</div>
+        <h3 class="feature-title">Demo Dolby Atmos, ambisonics, dan binaural CC.</h3>
+        <p class="feature-desc">Menyediakan demo resmi Dolby (<code>eac3_joc</code>, perlu decoder Atmos), rekaman ambisonics dan binaural berlisensi CC dari Freesound dan Internet Archive, serta tautan ke katalog resmi. Atmos Max bukan format audio.</p>
+        <div class="endpoint-line">https://music-crawler.biezz.my.id/atmos/manifest.json</div><br>
+        <button class="pill pill-sm" data-copy="https://music-crawler.biezz.my.id/atmos/manifest.json">Salin manifest Atmos</button>
+      </div>
+    </article>
+
+    <!-- 4. Cover: 3D Perspective Sleeve Stack -->
+    <article class="feature-row">
+      <div class="instrument i-cover" id="instCover" title="Gerakkan kursor untuk miringkan sampul 3D; klik untuk mengocok kartu provider">
+        <div class="cover-stage" id="coverStage">
+          <div class="sleeve-stack" id="sleeveStack">
+            <div class="sleeve s-ia" data-slot="0" data-name="Internet Archive" data-route="/cover/ia/{id}">
+              <span class="s-tag">Provider 01</span>
+              <span class="s-name">Internet Archive</span>
+              <span class="s-url">/cover/ia/{id}</span>
+            </div>
+            <div class="sleeve s-caa" data-slot="1" data-name="Cover Art Archive" data-route="/cover/caa/{mbid}">
+              <span class="s-tag">Provider 02</span>
+              <span class="s-name">Cover Art Archive</span>
+              <span class="s-url">/cover/caa/{mbid}</span>
+            </div>
+            <div class="sleeve s-deezer" data-slot="2" data-name="Deezer" data-route="/cover/deezer/{id}">
+              <span class="s-tag">Provider 03</span>
+              <span class="s-name">Deezer</span>
+              <span class="s-url">/cover/deezer/{id}</span>
+            </div>
+            <div class="sleeve s-subsonic" data-slot="3" data-name="Subsonic" data-route="/subsonic/cover/{id}">
+              <span class="s-tag">Provider 04</span>
+              <span class="s-name">Subsonic</span>
+              <span class="s-url">/subsonic/cover/{id}</span>
+            </div>
+          </div>
+        </div>
+        <div class="inst-hud">
+          <span>Hover: Tilt 3D · Klik: Ganti</span>
+          <span class="inst-readout" id="coverReadout">/cover/ia/{id}</span>
+        </div>
+      </div>
+      <div>
+        <div class="feature-label lbl-cover">Sampul</div>
+        <h3 class="feature-title">Redirect sampul album per provider.</h3>
+        <p class="feature-desc">Mengalihkan permintaan sampul langsung ke sumbernya lewat <code>/cover/{ia|caa|deezer|subsonic}/{id}</code> supaya server utama tidak ikut menyimpan file gambar.</p>
+        <div class="endpoint-line">https://music-crawler.biezz.my.id/cover/</div><br>
+        <button class="pill pill-sm" data-copy="https://music-crawler.biezz.my.id/cover/">Salin URL dasar</button>
+      </div>
+    </article>
+
+    <!-- 5. Metadata: Interactive Node Graph -->
+    <article class="feature-row">
+      <div class="instrument i-meta" id="instMeta" title="Arahkan kursor untuk menarik simpul graf; klik simpul untuk melihat endpoint">
+        <canvas id="canvasMeta"></canvas>
+        <div class="inst-hud">
+          <span>Hover: Magnet · Klik: Simpul</span>
+          <span class="inst-readout" id="metaReadout">/meta/search?q=</span>
+        </div>
+      </div>
+      <div>
+        <div class="feature-label lbl-meta">Metadata</div>
+        <h3 class="feature-title">Pencarian ISRC, recording, dan artis terkait.</h3>
+        <p class="feature-desc">Membaca data recording, kode ISRC, dan daftar artis terkait dari MusicBrainz serta Deezer melalui <code>/meta/search</code>, <code>/meta/isrc/{isrc}</code>, dan <code>/meta/related/{artist}</code>.</p>
+        <div class="endpoint-line">https://music-crawler.biezz.my.id/meta/</div><br>
+        <button class="pill pill-sm" data-copy="https://music-crawler.biezz.my.id/meta/">Salin URL dasar</button>
+      </div>
+    </article>
+  </div>
 </section>
 
-<section id="provider"><h2><span class="no">§4</span>Provider yang di-crawl, lisensi &amp; kredit</h2>
-<p class="sub">Setiap hasil membawa field lisensi dan tautan sumbernya. Kredit di bawah adalah atribusi untuk arsip dan komunitas yang merawat katalog ini — tanpa mereka tidak ada yang bisa di-crawl.</p>
-<div style="overflow-x:auto"><table>
-<thead><tr><th>Provider</th><th>Di mana</th><th>Isi &amp; lisensi</th><th>Kredit / sumber</th></tr></thead>
-<tbody id="providers"></tbody></table></div>
+<section class="band" id="coba">
+  <div class="container">
+    <p class="eyebrow">{ Coba Cari Langsung }</p>
+    <h2 class="section-h">Coba pencarian langsung.</h2>
+    <p class="section-sub">Form ini memanggil API yang sama dengan Stash. Permintaan pertama mengambil metadata langsung dari arsip; query yang sama berikutnya dilayani dari cache LRU.</p>
+
+    <form class="search-bar" id="searchForm">
+      <input class="search-input" type="search" id="q" value="beethoven" placeholder="Cari artis atau judul lagu…">
+      <div class="seg" role="group" aria-label="Jenis katalog">
+        <button type="button" id="segFlac" class="k-flac" aria-pressed="true">FLAC</button>
+        <button type="button" id="segNon" class="k-nonflac" aria-pressed="false">Non-FLAC</button>
+        <button type="button" id="segAtmos" class="k-atmos" aria-pressed="false">Atmos</button>
+      </div>
+      <button class="pill pill-green" type="submit">Cari</button>
+    </form>
+
+    <p id="msg" role="status">Tekan Cari untuk mengambil hasil langsung dari music-crawler.biezz.my.id.</p>
+    <div class="tracks" id="results"></div>
+  </div>
 </section>
 
-<section id="pasang"><h2><span class="no">§5</span>Cara pasang</h2>
-<p class="sub"><strong>Stash Android &amp; Desktop:</strong> Settings → Add-ons → tambah addon → tempel URL <strong>dengan akhiran <code>/manifest.json</code></strong>: <code>https://music-crawler.biezz.my.id/flac/manifest.json</code> (opsional <code>/non-flac/manifest.json</code> atau <code>/atmos/manifest.json</code>). Jangan tempel URL root <code>/</code> karena menampilkan dashboard ini. <strong>Laya:</strong> Sources → tambah addon dengan URL yang sama. Alias lama <code>flac.biezz.my.id</code> tetap hidup untuk instalasi sebelumnya.</p>
+<section class="band" id="provider">
+  <div class="container">
+    <p class="eyebrow">{ Provider &amp; Kredit }</p>
+    <h2 class="section-h">Arsip dan komunitas<br>di balik katalog ini.</h2>
+    <p class="section-sub">Setiap hasil membawa field lisensi dan tautan sumber. Tabel ini memberi atribusi kepada arsip yang merawat rekaman tersebut.</p>
+
+    <div class="filter-row" id="provFilters">
+      <button class="pill pill-sm pill-green" data-filter="all">Semua</button>
+      <button class="pill pill-sm" data-filter="flac">FLAC</button>
+      <button class="pill pill-sm" data-filter="non-flac">Non-FLAC</button>
+      <button class="pill pill-sm" data-filter="atmos">Atmos</button>
+      <button class="pill pill-sm" data-filter="meta">Meta &amp; Cover</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Provider</th><th>Kategori</th><th>Isi &amp; Lisensi</th><th>Kredit / Sumber</th></tr>
+        </thead>
+        <tbody id="providers"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="pasang">
+  <div class="container">
+    <p class="eyebrow">{ Cara Pasang }</p>
+    <h2 class="section-h">Cara pasang di Stash dan Laya.</h2>
+    <p class="section-sub">Wajib memakai akhiran <code>/manifest.json</code> agar diterima parser URL Stash Android. Jangan tempel URL root <code>/</code> karena menampilkan dashboard ini.</p>
+
+    <div class="install-grid">
+      <div class="install-card">
+        <div class="feature-label lbl-flac" style="font-size:16px">Stash Android</div>
+        <h3>Settings → Add-ons</h3>
+        <p>Buka pengaturan addon, lalu tempel <code>/flac/manifest.json</code>. Kamu bisa menambahkan <code>/non-flac/manifest.json</code> atau <code>/atmos/manifest.json</code> sebagai addon terpisah.</p>
+        <button class="pill pill-sm pill-green" data-copy="https://music-crawler.biezz.my.id/flac/manifest.json">Salin URL</button>
+      </div>
+      <div class="install-card">
+        <div class="feature-label lbl-cover" style="font-size:16px">Stash Desktop</div>
+        <h3>Add-ons → Eclipse</h3>
+        <p>Mendukung pencocokan lagu otomatis lewat <code>/resolve?title=&amp;artist=</code>, pembacaan field <code>sampleRate</code>, dan codec <code>eac3_joc</code>.</p>
+        <button class="pill pill-sm" data-copy="https://music-crawler.biezz.my.id/non-flac/manifest.json">Salin Non-FLAC</button>
+      </div>
+      <div class="install-card">
+        <div class="feature-label lbl-meta" style="font-size:16px">Laya</div>
+        <h3>Sources → Add</h3>
+        <p>Gunakan URL manifest yang sama. Alias lama <code>flac.biezz.my.id</code> tetap aktif untuk instalasi sebelumnya.</p>
+        <button class="pill pill-sm" data-copy="https://music-crawler.biezz.my.id/atmos/manifest.json">Salin Atmos</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <footer>
-<p>music-crawler adalah indeks dan pemutar katalog publik; file audio tetap di-host provider asalnya dan haknya tetap milik artis/arsip masing-masing. Rekaman etree hanya artis yang mengizinkan taping, distribusi non-komersial. Jangan monetisasi hasil crawl ini.</p>
-<p class="mono" style="font-size:12px">Satu binary Go stdlib di Altare · cache terbatas · tanpa akun, tanpa pelacakan</p>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">music-crawler</div>
+      <p class="footer-copy">music-crawler hanya mengindeks katalog publik. File audio tetap berada di server provider asalnya dengan hak cipta milik artis atau arsip terkait. Rekaman etree hanya mencakup artis yang mengizinkan taping non-komersial.</p>
+      <p class="footer-copy mono" style="font-size:13px">Satu binary Go stdlib · GOMEMLIMIT=64MiB · Tanpa akun &amp; pelacakan</p>
+    </div>
+    <div class="footer-col">
+      <h4>Addon URLs</h4>
+      <a href="https://music-crawler.biezz.my.id/flac/manifest.json">/flac/manifest.json</a>
+      <a href="https://music-crawler.biezz.my.id/non-flac/manifest.json">/non-flac/manifest.json</a>
+      <a href="https://music-crawler.biezz.my.id/atmos/manifest.json">/atmos/manifest.json</a>
+      <a href="https://music-crawler.biezz.my.id/health">/health</a>
+    </div>
+    <div class="footer-col">
+      <h4>Navigasi</h4>
+      <a href="#status">Status</a>
+      <a href="#layanan">Layanan</a>
+      <a href="#coba">Coba cari</a>
+      <a href="#provider">Provider &amp; kredit</a>
+      <a href="#pasang">Cara pasang</a>
+    </div>
+  </div>
 </footer>
-</div>
+
 <script>
-const BASE = location.protocol.startsWith('http') ? '' : 'https://music-crawler.biezz.my.id';
+const BASE = location.protocol.startsWith('http') && location.hostname.includes('music-crawler') ? '' : 'https://music-crawler.biezz.my.id';
 const $ = s => document.querySelector(s);
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
-  try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Tersalin';}
-  catch(e){b.textContent=b.dataset.copy;}
-  setTimeout(()=>b.textContent='Salin URL',1600);
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Helper DPR canvas sizing
+function fitCanvas(canvas){
+  const r = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(r.width * dpr));
+  const h = Math.max(1, Math.round(r.height * dpr));
+  if(canvas.width !== w || canvas.height !== h){
+    canvas.width = w; canvas.height = h;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return {ctx, w: r.width, h: r.height};
+}
+
+// Copy buttons
+document.querySelectorAll('[data-copy]').forEach(b => {
+  const orig = b.textContent;
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Tersalin ✓'; }
+    catch(e) { b.textContent = b.dataset.copy; }
+    setTimeout(() => b.textContent = orig, 1600);
+  };
 });
-async function health(){
+
+// Health check (+ live latency for green orb ping)
+async function health(isPing=false){
+  const t0 = performance.now();
   try{
-    const h=await (await fetch(BASE+'/health')).json();
-    $('#dot').className='dot '+(h.ok?'ok':'bad');
-    $('#healthTxt').textContent=h.ok?'layanan hidup':'layanan bermasalah';
-    $('#ver').textContent='versi '+h.version;
-    const p=h.providers||{},c=h.cache||{};
-    const cell=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
-    $('#statusGrid').innerHTML=
-      cell(h.ok?'Hidup':'Mati','status')+
-      cell((h.collections||[]).length,'koleksi IA')+
-      cell(Object.values(p).filter(Boolean).length+'/'+Object.keys(p).length,'provider aktif')+
-      cell((c.entries??'—')+'/'+(c.max??'—'),'cache terisi')+
-      cell(c.hits??'—','cache hit')+cell(c.misses??'—','cache miss');
+    const h = await (await fetch(BASE + '/health')).json();
+    const ms = Math.round(performance.now() - t0);
+    $('#dot').className = 'dot ' + (h.ok ? 'ok' : 'bad') + (isPing ? ' ping' : '');
+    if(isPing) setTimeout(() => $('#dot').classList.remove('ping'), 260);
+    $('#healthTxt').textContent = h.ok ? 'layanan aktif' : 'layanan bermasalah';
+    $('#ver').textContent = '· v' + h.version;
+    $('#pingMs').textContent = `· ${ms} ms`;
+    const p = h.providers || {}, c = h.cache || {};
+    const card = (v, l, cls='') => `<div class="stat-card"><div class="stat-val ${cls}">${v}</div><div class="stat-lbl">${l}</div></div>`;
+    $('#statusGrid').innerHTML =
+      card(h.ok ? 'Online' : 'Offline', 'Status server', h.ok ? 'green' : '') +
+      card('v' + (h.version || 'n/a'), 'Versi aktif') +
+      card((h.collections || []).length, 'Koleksi IA') +
+      card(Object.values(p).filter(Boolean).length + '/' + Object.keys(p).length, 'Provider aktif') +
+      card((c.entries ?? '0') + '/' + (c.max ?? '0'), 'Cache LRU') +
+      card(c.hits ?? '0', 'Cache hit');
+    return ms;
   }catch(e){
-    $('#dot').className='dot bad';$('#healthTxt').textContent='status tidak terbaca';
-    $('#statusGrid').innerHTML='<div><b>—</b><span>/health tidak menjawab</span></div>';
+    $('#dot').className = 'dot bad';
+    $('#healthTxt').textContent = 'status tidak terbaca';
+    $('#pingMs').textContent = '';
+    $('#statusGrid').innerHTML = '<div class="stat-card"><div class="stat-val">Offline</div><div class="stat-lbl">/health tidak menjawab</div></div>';
+    return null;
   }
 }
 health();
-let kind='flac';
-const seg=(k)=>{kind=k;$('#segFlac').setAttribute('aria-pressed',k==='flac');$('#segNon').setAttribute('aria-pressed',k==='non-flac');$('#segAtmos').setAttribute('aria-pressed',k==='atmos');};
-$('#segFlac').onclick=()=>seg('flac');$('#segNon').onclick=()=>seg('non-flac');
-$('#segAtmos').onclick=()=>seg('atmos');
-const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-$('#searchForm').onsubmit=async e=>{
-  e.preventDefault();
-  const q=$('#q').value.trim(); if(!q)return;
-  $('#msg').textContent='mencari di /'+kind+'/search …';$('#results').innerHTML='';
-  const t0=performance.now();
-  try{
-    const r=await fetch(`${BASE}/${kind}/search?q=${encodeURIComponent(q)}&limit=8`);
-    const d=await r.json();const tracks=d.tracks||[];
-    $('#msg').textContent=tracks.length?`${tracks.length} hasil · ${((performance.now()-t0)/1000).toFixed(1)} dtk`:'tidak ada hasil untuk kata kunci itu';
-    $('#results').innerHTML=tracks.map(t=>`<article class="track">
-      <img src="${esc(t.artworkURL||'')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-      <div><div class="tags">${esc(t.format||'')} · ${esc(t.audioQuality||'')}${t.immersiveFormat?' · '+esc(t.immersiveFormat)+' '+esc(t.layout||''):''}${t.decoderRequired?' · decoder: '+esc(t.decoderRequired):''}</div>
-      <h4>${esc(t.title||'Tanpa judul')}</h4>
-      <div class="by">${esc(t.artist||'')} — ${esc(t.album||'')}</div>
-      <div style="font-size:13px">${t.licenseURL?`<a href="${esc(t.licenseURL)}">lisensi</a> · `:''}${t.sourceURL?`<a href="${esc(t.sourceURL)}">sumber</a>`:''}</div>
-      ${t.streamURL?`<audio controls preload="none" src="${esc(t.streamURL)}"></audio>`:''}
-      </div></article>`).join('');
-  }catch(err){$('#msg').textContent='pencarian gagal: '+err.message;}
-};
-const P=[
-['Internet Archive — etree','/flac','Konser taper artis yang mengizinkan perekaman; bukan CC, non-komersial, lisensi per item sering kosong.','Live Music Archive & komunitas taper — archive.org/details/etree','https://archive.org/details/etree'],
-['Internet Archive — netlabels','/flac · /non-flac','Rilis netlabel, mayoritas Creative Commons per item; baca licenseURL tiap lagu.','Para netlabel & Internet Archive — archive.org/details/netlabels','https://archive.org/details/netlabels'],
-['Internet Archive — 78rpm & George Blood','/flac','Transfer piringan 78 rpm FLAC 24-bit; pra-1923 public domain AS, sisanya per item.','George Blood, Great 78 Project, Internet Archive','https://archive.org/details/78rpm'],
-['Internet Archive — taperssection','/flac','Konser taper di luar koleksi band; izin trading per artis, non-komersial.','Komunitas taper — archive.org/details/taperssection','https://archive.org/details/taperssection'],
-['Internet Archive — opensource_audio','/flac · /non-flac','Unggahan audio komunitas; lisensi sangat bervariasi, selalu cek per item.','Para pengunggah & Internet Archive','https://archive.org/details/opensource_audio'],
-['Wikimedia Commons','/flac','FLAC/Ogg-FLAC; hanya CC0, public domain, CC BY/BY-SA yang lolos filter, NC/ND ditolak.','Para kontributor Wikimedia Commons','https://commons.wikimedia.org/wiki/Commons:Audio'],
-['ccMixter','/non-flac','Remix dan sample Creative Commons; download sesuai lisensi per track + atribusi.','Komunitas ccMixter — ccmixter.org','https://ccmixter.org'],
-['Audius','/non-flac','Stream MP3 320; default All Rights Reserved, download hanya bila diizinkan artis + lisensi CC.','Para artis Audius — audius.co','https://audius.co'],
-['LibriVox','/non-flac','Audiobook teks public domain, rekaman relawan didedikasikan ke public domain.','Relawan LibriVox — librivox.org','https://librivox.org'],
-['Library of Congress','/non-flac','National Jukebox 1900–1922, public domain AS, MP3; hak per item dibaca sebelum disajikan.','Library of Congress — loc.gov','https://www.loc.gov/collections/national-jukebox/'],
-['Europeana','/non-flac','Agregator arsip Eropa; hanya reusability=open (PD/CC0/CC BY/CC BY-SA), file di institusi asal.','Europeana & institusi penyedia — europeana.eu','https://www.europeana.eu'],
-['Gallica (BnF)','/non-flac','Rekaman suara Prancis; hanya record domaine public dengan URL audio langsung.','Bibliothèque nationale de France — gallica.bnf.fr','https://gallica.bnf.fr'],
-['Jamendo','/non-flac','Katalog CC besar; streaming saja, syarat API melarang cache/offline, atribusi artis + Jamendo.','Para artis Jamendo — jamendo.com','https://www.jamendo.com'],
-['Podcast Index','/non-flac','Indeks feed podcast; episode milik publisher, layanan ini hanya lookup, bukan proxy katalog.','Podcast Index — podcastindex.org','https://podcastindex.org'],
-['MusicBrainz','/meta','Metadata recording/artis/ISRC; data inti CC0, tag CC BY-NC-SA.','MetaBrainz Foundation & komunitas editor','https://musicbrainz.org'],
-['Deezer','/meta · /cover','Metadata, related artists, ISRC, sampul album dari API publik Deezer.','Deezer — deezer.com','https://www.deezer.com'],
-['Cover Art Archive','/cover','Sampul per release MusicBrainz; hak gambar milik pemegang hak masing-masing.','MetaBrainz & Internet Archive','https://coverartarchive.org'],
-['SoundCloud · British Library · Folkways','link-out','Tidak di-crawl: tautan ke player/katalog resmi saja, sesuai syarat masing-masing.','SoundCloud, British Library, Smithsonian Folkways','https://soundcloud.com'],
-['Dolby Atmos demo resmi','/atmos','Test tones 7.1.4/9.1.6 + trailer Amaze/Leaf dari download.dolby.com, E-AC-3 JOC; butuh decoder Atmos, tidak diputar sebagai Atmos di Stash.','Dolby Laboratories — dolby.com/technologies/dolby-atmos','https://www.dolby.com/technologies/dolby-atmos/'],
-['Freesound ambisonics','/atmos','Rekaman ambisonics Creative Commons saja (token API server); preview MP3/OGG, original ambisonics via OAuth2 di Freesound. Ambisonics bukan Atmos.','Komunitas Freesound & Music Technology Group (UPF) — freesound.org','https://freesound.org'],
-['Internet Archive — binaural/ambisonics','/atmos','Hanya item dengan licenseurl Creative Commons/public domain; binaural stereo headphone, ambisonics butuh decoder ambisonics.','Para pengunggah & Internet Archive','https://archive.org'],
-['Immersive Audio Album · 2L','link-out /atmos','Katalog download komersial Atmos TrueHD/Auro-3D; tidak di-crawl, beli di toko resmi.','Immersive Audio Album; 2L (Lindberg Lyd)','https://immersiveaudioalbum.com/'],
-['Apple · TIDAL · Amazon Spatial','link-out /atmos','Streaming Dolby Atmos & 360 Reality Audio berlangganan; link-out pencarian resmi saja.','Apple, TIDAL, Amazon','https://music.apple.com'],
-['DTS:X · 360 Reality Audio · Auro-3D','link-out /atmos','Format imersif saingan Atmos; katalog/perangkat resmi saja, butuh decoder masing-masing. “Atmos Max” bukan format.','DTS/Xperi, Sony, Auro Technologies','https://dts.com/dts-x/'],
+
+/* ============================================================
+   1. HERO: Draggable Spring-Physics Orbs + Acoustic Ripples
+   ============================================================ */
+const hero = $('#heroStage');
+const heroCanvas = $('#heroRipples');
+const ripples = [];
+function spawnRipple(x, y, color, maxR=340){
+  ripples.push({x, y, r:12, maxR, alpha:.85, color});
+}
+
+const orbConfigs = [
+  {el: $('#orbSpatial'), ax:.78, ay:.28, rot:-14, x:0, y:0, vx:0, vy:0, hx:0, hy:0, dragging:false, color:'#fec5fb', phase:0},
+  {el: $('#orbCore'),    ax:.64, ay:.68, rot:8,   x:0, y:0, vx:0, vy:0, hx:0, hy:0, dragging:false, color:'#0ae448', phase:2.1},
+  {el: $('#orbSignal'),  ax:.46, ay:.20, rot:-6,  x:0, y:0, vx:0, vy:0, hx:0, hy:0, dragging:false, color:'#ff8709', phase:4.2},
 ];
-$('#providers').innerHTML=P.map(p=>`<tr><td>${p[0]}</td><td class="where">${p[1]}</td><td>${p[2]}</td><td>${p[3]}<br><a href="${p[4]}">${p[4].replace('https://','')}</a></td></tr>`).join('');
-</script></body></html>
+
+function layoutOrbs(){
+  const r = hero.getBoundingClientRect();
+  orbConfigs.forEach(o => {
+    const ow = o.el.offsetWidth, oh = o.el.offsetHeight;
+    o.hx = r.width * o.ax - ow / 2;
+    o.hy = r.height * o.ay - oh / 2;
+    if(o.x === 0 && o.y === 0){ o.x = o.hx; o.y = o.hy; }
+  });
+}
+layoutOrbs();
+window.addEventListener('resize', layoutOrbs);
+
+let heroPtr = {x:-9999, y:-9999, inside:false};
+hero.addEventListener('pointermove', e => {
+  const r = hero.getBoundingClientRect();
+  heroPtr.x = e.clientX - r.left;
+  heroPtr.y = e.clientY - r.top;
+  heroPtr.inside = true;
+});
+hero.addEventListener('pointerleave', () => { heroPtr.inside = false; });
+
+orbConfigs.forEach((o, idx) => {
+  let downX=0, downY=0, moved=false, offX=0, offY=0;
+  o.el.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    const r = hero.getBoundingClientRect();
+    o.dragging = true;
+    o.el.classList.add('active');
+    o.el.setPointerCapture(e.pointerId);
+    downX = e.clientX; downY = e.clientY; moved = false;
+    offX = (e.clientX - r.left) - o.x;
+    offY = (e.clientY - r.top) - o.y;
+  });
+  o.el.addEventListener('pointermove', e => {
+    if(!o.dragging) return;
+    if(Math.hypot(e.clientX - downX, e.clientY - downY) > 6) moved = true;
+    const r = hero.getBoundingClientRect();
+    const nx = (e.clientX - r.left) - offX;
+    const ny = (e.clientY - r.top) - offY;
+    o.vx = (nx - o.x) * 0.45;
+    o.vy = (ny - o.y) * 0.45;
+    o.x = nx; o.y = ny;
+  });
+  const endDrag = async () => {
+    if(!o.dragging) return;
+    o.dragging = false;
+    o.el.classList.remove('active');
+    const cx = o.x + o.el.offsetWidth/2;
+    const cy = o.y + o.el.offsetHeight/2;
+    if(!moved){
+      spawnRipple(cx, cy, o.color, idx === 0 ? 420 : 280);
+      if(idx === 1){
+        // Green core pings /health live!
+        $('#coreLabel').textContent = 'Pinging…';
+        const ms = await health(true);
+        $('#coreLabel').textContent = ms !== null ? `${ms} ms OK` : 'Offline';
+        spawnRipple(cx, cy, '#abff84', 360);
+        setTimeout(() => $('#coreLabel').textContent = 'Klik: Ping /health', 2200);
+      } else if(idx === 2){
+        // Orange signal cycles FLAC waveform tier + pulses
+        cycleFlacTier();
+        $('#signalLabel').textContent = flacTiers[flacTierIdx].label;
+        setTimeout(() => $('#signalLabel').textContent = 'Klik: Pulse Tier', 1800);
+      }
+    } else {
+      spawnRipple(cx, cy, o.color, 210);
+    }
+  };
+  o.el.addEventListener('pointerup', endDrag);
+  o.el.addEventListener('pointercancel', endDrag);
+});
+
+let tGlobal = 0;
+function tickHero(){
+  tGlobal += 0.016;
+  const {ctx, w, h} = fitCanvas(heroCanvas);
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle tether lines between the 3 orbs
+  ctx.strokeStyle = 'rgba(255,252,225,0.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for(let i=0;i<orbConfigs.length;i++){
+    const a = orbConfigs[i], b = orbConfigs[(i+1)%orbConfigs.length];
+    ctx.moveTo(a.x + a.el.offsetWidth/2, a.y + a.el.offsetHeight/2);
+    ctx.lineTo(b.x + b.el.offsetWidth/2, b.y + b.el.offsetHeight/2);
+  }
+  ctx.stroke();
+
+  // Ripples
+  for(let i = ripples.length - 1; i >= 0; i--){
+    const rp = ripples[i];
+    rp.r += 5.5;
+    rp.alpha *= 0.962;
+    if(rp.alpha < 0.02 || rp.r > rp.maxR){ ripples.splice(i,1); continue; }
+    ctx.strokeStyle = rp.color;
+    ctx.globalAlpha = rp.alpha;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Spring physics + magnetic cursor repulsion
+  orbConfigs.forEach(o => {
+    if(!o.dragging){
+      const floatX = REDUCED ? 0 : Math.sin(tGlobal * 0.7 + o.phase) * 14;
+      const floatY = REDUCED ? 0 : Math.cos(tGlobal * 0.55 + o.phase) * 18;
+      let tx = o.hx + floatX;
+      let ty = o.hy + floatY;
+      if(heroPtr.inside){
+        const cx = o.x + o.el.offsetWidth/2;
+        const cy = o.y + o.el.offsetHeight/2;
+        const dx = cx - heroPtr.x;
+        const dy = cy - heroPtr.y;
+        const dist = Math.hypot(dx, dy);
+        if(dist < 220 && dist > 1){
+          const force = (1 - dist/220) * 38;
+          tx += (dx/dist) * force;
+          ty += (dy/dist) * force;
+        }
+      }
+      o.vx = (o.vx + (tx - o.x) * 0.065) * 0.82;
+      o.vy = (o.vy + (ty - o.y) * 0.065) * 0.82;
+      o.x += o.vx; o.y += o.vy;
+    }
+    const tilt = Math.max(-12, Math.min(12, o.vx * 0.6));
+    o.el.style.transform = `translate3d(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px, 0) rotate(${(o.rot + tilt).toFixed(1)}deg)`;
+  });
+}
+
+/* ============================================================
+   2. FLAC INSTRUMENT: Interactive Lossless Harmonic Waveform
+   ============================================================ */
+const flacTiers = [
+  {label:'FLAC 24-bit/192 kHz', freq:3.6, amp:0.34, harmonics:3},
+  {label:'FLAC 24-bit/96 kHz',  freq:2.7, amp:0.28, harmonics:2},
+  {label:'FLAC 16-bit/44.1 kHz',freq:1.9, amp:0.22, harmonics:1},
+];
+let flacTierIdx = 0;
+let flacPtr = {x:0.5, y:0.5, active:false};
+const flacCanvas = $('#canvasFlac');
+function cycleFlacTier(){
+  flacTierIdx = (flacTierIdx + 1) % flacTiers.length;
+  $('#flacReadout').textContent = flacTiers[flacTierIdx].label;
+}
+$('#instFlac').addEventListener('pointermove', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  flacPtr.x = Math.max(0.05, Math.min(0.95, (e.clientX - r.left) / r.width));
+  flacPtr.y = Math.max(0.1, Math.min(0.9, (e.clientY - r.top) / r.height));
+  flacPtr.active = true;
+});
+$('#instFlac').addEventListener('pointerleave', () => flacPtr.active = false);
+$('#instFlac').addEventListener('click', cycleFlacTier);
+
+function drawFlac(t){
+  const {ctx, w, h} = fitCanvas(flacCanvas);
+  ctx.clearRect(0, 0, w, h);
+  const tier = flacTiers[flacTierIdx];
+  const freq = tier.freq * (flacPtr.active ? (0.65 + flacPtr.x * 1.1) : 1);
+  const amp  = h * tier.amp * (flacPtr.active ? (0.55 + (1 - flacPtr.y) * 0.9) : 1);
+
+  // Subtle horizontal grid
+  ctx.strokeStyle = 'rgba(255,252,225,0.06)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, h/2); ctx.lineTo(w, h/2);
+  ctx.stroke();
+
+  // Draw harmonic layers
+  for(let layer = tier.harmonics; layer >= 1; layer--){
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, '#0ae448');
+    grad.addColorStop(0.55, '#abff84');
+    grad.addColorStop(1, '#dfffd1');
+    ctx.strokeStyle = grad;
+    ctx.globalAlpha = layer === 1 ? 0.95 : 0.25 / layer + 0.14;
+    ctx.lineWidth = layer === 1 ? 2.5 : 1.4;
+    ctx.beginPath();
+    for(let x = 0; x <= w; x += 3){
+      const nx = x / w;
+      const env = Math.sin(nx * Math.PI);
+      const y = h/2 + Math.sin(nx * Math.PI * 2 * freq * (layer * 0.65) - t * (1.8 + layer * 0.5)) * amp * env / Math.sqrt(layer);
+      if(x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ============================================================
+   3. NON-FLAC INSTRUMENT: Interactive Stepped Lossy EQ Bars
+   ============================================================ */
+const lossyModes = [
+  {label:'MP3 320 kbps (lossy)', bars:24, step:6},
+  {label:'Ogg Vorbis VBR (lossy)', bars:18, step:8},
+  {label:'MP3 128 kbps (lossy)', bars:12, step:12},
+];
+let lossyIdx = 0;
+const eqVals = new Array(24).fill(0.25);
+let eqPtr = {x:-1, y:0.5};
+const nonFlacCanvas = $('#canvasNonFlac');
+$('#instNonFlac').addEventListener('pointermove', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  eqPtr.x = (e.clientX - r.left) / r.width;
+  eqPtr.y = 1 - Math.max(0.05, Math.min(0.95, (e.clientY - r.top) / r.height));
+});
+$('#instNonFlac').addEventListener('pointerleave', () => { eqPtr.x = -1; });
+$('#instNonFlac').addEventListener('click', () => {
+  lossyIdx = (lossyIdx + 1) % lossyModes.length;
+  $('#nonFlacReadout').textContent = lossyModes[lossyIdx].label;
+  for(let i=0;i<eqVals.length;i++) eqVals[i] = Math.min(0.95, eqVals[i] + 0.35);
+});
+
+function drawNonFlac(t){
+  const {ctx, w, h} = fitCanvas(nonFlacCanvas);
+  ctx.clearRect(0, 0, w, h);
+  const mode = lossyModes[lossyIdx];
+  const n = mode.bars;
+  const padX = 24, gap = 6;
+  const bw = (w - padX*2 - gap*(n-1)) / n;
+  const baseLine = h - 38;
+  const maxH = h - 64;
+
+  for(let i=0;i<n;i++){
+    const target = 0.22 + 0.22 * Math.sin(t * 2.2 + i * 0.55) + 0.1 * Math.cos(t * 3.7 + i * 1.1);
+    let influence = target;
+    if(eqPtr.x >= 0){
+      const bx = (i + 0.5) / n;
+      const dist = Math.abs(bx - eqPtr.x);
+      if(dist < 0.22){
+        influence = Math.max(influence, eqPtr.y * (1 - dist / 0.22) + target * 0.25);
+      }
+    }
+    eqVals[i] += (influence - eqVals[i]) * 0.14;
+    // Stepped quantization to honestly depict lossy encoding
+    const quantized = Math.max(0.08, Math.round(eqVals[i] * mode.step) / mode.step);
+    const bh = quantized * maxH;
+    const x = padX + i * (bw + gap);
+    const y = baseLine - bh;
+    const grad = ctx.createLinearGradient(0, y, 0, baseLine);
+    grad.addColorStop(0, '#ffe4a8');
+    grad.addColorStop(0.45, '#ff8709');
+    grad.addColorStop(1, '#f100cb');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x, y, bw, bh, 4) : ctx.rect(x, y, bw, bh);
+    ctx.fill();
+  }
+}
+
+/* ============================================================
+   4. ATMOS INSTRUMENT: 3D Spatial Soundfield Dome (7.1.4)
+   ============================================================ */
+const atmosCanvas = $('#canvasAtmos');
+const speakers = ['L','C','R','LRS','RRS','LS','RS','LTF','RTF','LTR','RTR'].map((lbl, i, arr) => {
+  const a = (i / arr.length) * Math.PI * 2 - Math.PI / 2;
+  return {lbl, a, rad: i < 7 ? 0.88 : 0.48};
+});
+let atmosObj = {x:0.65, y:0.35, dragging:false, sweep:0};
+function updateAtmosReadout(cx, cy, ox, oy){
+  const deg = Math.round(((Math.atan2(oy - cy, ox - cx) * 180 / Math.PI) + 450) % 360);
+  $('#atmosReadout').textContent = `AZ ${deg}° · 7.1.4 · eac3_joc`;
+}
+$('#instAtmos').addEventListener('pointermove', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  atmosObj.x = Math.max(0.12, Math.min(0.88, (e.clientX - r.left) / r.width));
+  atmosObj.y = Math.max(0.12, Math.min(0.82, (e.clientY - r.top) / r.height));
+  atmosObj.dragging = true;
+});
+$('#instAtmos').addEventListener('pointerleave', () => { atmosObj.dragging = false; });
+$('#instAtmos').addEventListener('click', () => { atmosObj.sweep = 1.0; });
+
+function drawAtmos(t){
+  const {ctx, w, h} = fitCanvas(atmosCanvas);
+  ctx.clearRect(0, 0, w, h);
+  const cx = w/2, cy = h/2 - 6;
+  const R = Math.min(w, h) * 0.36;
+
+  // Concentric dome rings
+  ctx.strokeStyle = 'rgba(255,252,225,0.12)';
+  ctx.lineWidth = 1;
+  [1, 0.56].forEach(f => {
+    ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  if(atmosObj.sweep > 0){
+    atmosObj.sweep = Math.max(0, atmosObj.sweep - 0.022);
+    ctx.strokeStyle = `rgba(254,197,251,${atmosObj.sweep})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * (1.25 - atmosObj.sweep), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  let ox = atmosObj.x * w, oy = atmosObj.y * h;
+  if(!atmosObj.dragging && !REDUCED){
+    const orbit = t * 0.65;
+    ox = cx + Math.cos(orbit) * R * 0.58;
+    oy = cy + Math.sin(orbit) * R * 0.42;
+  }
+  updateAtmosReadout(cx, cy, ox, oy);
+
+  // Speaker nodes + energy lines to nearest speakers
+  speakers.forEach(sp => {
+    const sx = cx + Math.cos(sp.a) * R * sp.rad;
+    const sy = cy + Math.sin(sp.a) * R * sp.rad;
+    const d = Math.hypot(sx - ox, sy - oy);
+    const prox = Math.max(0, 1 - d / (R * 1.15));
+    if(prox > 0.1){
+      ctx.strokeStyle = `rgba(254,197,251,${(prox * 0.7).toFixed(2)})`;
+      ctx.lineWidth = 1 + prox * 1.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(sx, sy); ctx.stroke();
+    }
+    ctx.fillStyle = prox > 0.25 ? '#fec5fb' : 'rgba(255,252,225,0.38)';
+    ctx.beginPath(); ctx.arc(sx, sy, 3.2 + prox * 3.5, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Glowing pink object node
+  const g = ctx.createRadialGradient(ox - 3, oy - 3, 2, ox, oy, 18);
+  g.addColorStop(0, '#fffce1');
+  g.addColorStop(0.45, '#fec5fb');
+  g.addColorStop(1, 'rgba(241,0,203,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(ox, oy, 18, 0, Math.PI * 2); ctx.fill();
+}
+
+/* ============================================================
+   5. COVER INSTRUMENT: 3D Perspective Tilt + Shuffle Stack
+   ============================================================ */
+const coverStage = $('#coverStage');
+const sleeveStack = $('#sleeveStack');
+const sleeves = Array.from(sleeveStack.querySelectorAll('.sleeve'));
+let coverOrder = [0,1,2,3];
+coverStage.addEventListener('pointermove', e => {
+  const r = coverStage.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width - 0.5;
+  const py = (e.clientY - r.top) / r.height - 0.5;
+  sleeveStack.style.transform = `rotateY(${(px * 26).toFixed(1)}deg) rotateX(${(-py * 22).toFixed(1)}deg)`;
+});
+coverStage.addEventListener('pointerleave', () => {
+  sleeveStack.style.transform = 'rotateY(0deg) rotateX(0deg)';
+});
+coverStage.addEventListener('click', () => {
+  coverOrder.push(coverOrder.shift());
+  sleeves.forEach((el, i) => {
+    const slot = coverOrder.indexOf(i);
+    el.setAttribute('data-slot', slot);
+    if(slot === 0) $('#coverReadout').textContent = el.dataset.route;
+  });
+});
+
+/* ============================================================
+   6. METADATA INSTRUMENT: Force-Interactive Knowledge Graph
+   ============================================================ */
+const metaCanvas = $('#canvasMeta');
+const metaNodes = [
+  {id:'search', lbl:'Search',    hx:.50, hy:.46, x:0, y:0, route:'/meta/search?q='},
+  {id:'isrc',   lbl:'ISRC',      hx:.24, hy:.32, x:0, y:0, route:'/meta/isrc/{isrc}'},
+  {id:'mb',     lbl:'MusicBrainz',hx:.76, hy:.28, x:0, y:0, route:'/meta/search (MB)'},
+  {id:'deezer', lbl:'Deezer',    hx:.74, hy:.68, x:0, y:0, route:'/meta/search (DZ)'},
+  {id:'rel',    lbl:'Related',   hx:.26, hy:.68, x:0, y:0, route:'/meta/related/{artist}'},
+];
+const metaEdges = [[0,1],[0,2],[0,3],[0,4],[1,2],[3,4]];
+let metaPtr = {x:-999, y:-999, inside:false};
+let metaFocus = 0;
+
+$('#instMeta').addEventListener('pointermove', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  metaPtr.x = e.clientX - r.left; metaPtr.y = e.clientY - r.top; metaPtr.inside = true;
+});
+$('#instMeta').addEventListener('pointerleave', () => metaPtr.inside = false);
+$('#instMeta').addEventListener('click', e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  const px = e.clientX - r.left, py = e.clientY - r.top;
+  let best = metaFocus, bestD = 9999;
+  metaNodes.forEach((n, i) => {
+    const d = Math.hypot(n.x - px, n.y - py);
+    if(d < bestD){ bestD = d; best = i; }
+  });
+  metaFocus = best;
+  $('#metaReadout').textContent = metaNodes[best].route;
+});
+
+function drawMeta(t){
+  const {ctx, w, h} = fitCanvas(metaCanvas);
+  ctx.clearRect(0, 0, w, h);
+
+  metaNodes.forEach((n, i) => {
+    const tx = n.hx * w + (REDUCED ? 0 : Math.sin(t * 0.9 + i * 1.3) * 7);
+    const ty = n.hy * h + (REDUCED ? 0 : Math.cos(t * 0.8 + i * 1.7) * 6);
+    let ox = tx, oy = ty;
+    if(metaPtr.inside){
+      const dx = metaPtr.x - tx, dy = metaPtr.y - ty;
+      const d = Math.hypot(dx, dy);
+      if(d < 120){ ox += dx * 0.22; oy += dy * 0.22; }
+    }
+    n.x += (ox - n.x) * 0.14;
+    n.y += (oy - n.y) * 0.14;
+  });
+
+  // Edges
+  metaEdges.forEach(([a,b]) => {
+    const active = a === metaFocus || b === metaFocus;
+    ctx.strokeStyle = active ? 'rgba(157,149,255,0.85)' : 'rgba(255,252,225,0.16)';
+    ctx.lineWidth = active ? 1.8 : 1;
+    ctx.beginPath();
+    ctx.moveTo(metaNodes[a].x, metaNodes[a].y);
+    ctx.lineTo(metaNodes[b].x, metaNodes[b].y);
+    ctx.stroke();
+  });
+
+  // Nodes
+  metaNodes.forEach((n, i) => {
+    const focus = i === metaFocus;
+    ctx.fillStyle = focus ? '#9d95ff' : '#191919';
+    ctx.strokeStyle = focus ? '#fffce1' : '#9d95ff';
+    ctx.lineWidth = focus ? 2 : 1.5;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, focus ? 10 : 7, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = focus ? '#fffce1' : 'rgba(255,252,225,0.72)';
+    ctx.font = '600 12px "DM Sans", ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(n.lbl, n.x, n.y - 14);
+  });
+}
+
+// Unified Animation Loop
+function loop(now){
+  const t = now * 0.001;
+  tickHero();
+  drawFlac(t);
+  drawNonFlac(t);
+  drawAtmos(t);
+  drawMeta(t);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ============================================================
+   7. SEARCH & PROVIDER TABLE
+   ============================================================ */
+let kind = 'flac';
+const seg = k => {
+  kind = k;
+  $('#segFlac').setAttribute('aria-pressed', k === 'flac');
+  $('#segNon').setAttribute('aria-pressed', k === 'non-flac');
+  $('#segAtmos').setAttribute('aria-pressed', k === 'atmos');
+};
+$('#segFlac').onclick = () => seg('flac');
+$('#segNon').onclick = () => seg('non-flac');
+$('#segAtmos').onclick = () => seg('atmos');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+$('#searchForm').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#q').value.trim(); if(!q) return;
+  $('#msg').textContent = 'mencari di /' + kind + '/search …';
+  $('#results').innerHTML = '';
+  const t0 = performance.now();
+  try{
+    const r = await fetch(`${BASE}/${kind}/search?q=${encodeURIComponent(q)}&limit=6`);
+    const d = await r.json();
+    const tracks = d.tracks || [];
+    $('#msg').textContent = tracks.length
+      ? `${tracks.length} hasil · ${((performance.now()-t0)/1000).toFixed(1)} dtk`
+      : 'tidak ada hasil untuk kata kunci itu';
+    $('#results').innerHTML = tracks.map(t => `<article class="track-card">
+      <div class="track-top">
+        <img src="${esc(t.artworkURL||'')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+        <div>
+          <div class="track-tag">${esc(t.format||'')} · ${esc(t.audioQuality||'')}</div>
+          <h4 class="track-title">${esc(t.title||'Tanpa judul')}</h4>
+          <div class="track-artist">${esc(t.artist||'')}</div>
+        </div>
+      </div>
+      <div class="track-meta">
+        ${t.sampleRate ? `<span>${Math.round(t.sampleRate/1000)} kHz</span>` : ''}
+        ${t.bitrateKbps ? `<span>${esc(t.bitrateKbps)} kbps</span>` : ''}
+        ${t.licenseURL ? `<a href="${esc(t.licenseURL)}" target="_blank" rel="noopener">lisensi</a>` : ''}
+        ${t.sourceURL ? `<a href="${esc(t.sourceURL)}" target="_blank" rel="noopener">sumber</a>` : ''}
+      </div>
+      ${t.streamURL ? `<audio controls preload="none" src="${esc(t.streamURL)}"></audio>` : ''}
+    </article>`).join('');
+  }catch(err){
+    $('#msg').textContent = 'pencarian gagal: ' + err.message;
+  }
+};
+
+const P = [
+  ['Internet Archive: etree','/flac','b-flac','flac','Konser taper artis yang mengizinkan perekaman; bukan CC, non-komersial.','Live Music Archive & komunitas taper','https://archive.org/details/etree'],
+  ['Internet Archive: netlabels','/flac · /non-flac','b-flac','flac','Rilis netlabel, mayoritas Creative Commons per item.','Para netlabel & Internet Archive','https://archive.org/details/netlabels'],
+  ['Internet Archive: 78rpm & George Blood','/flac','b-flac','flac','Transfer piringan 78 rpm FLAC 24-bit; pra-1923 public domain AS.','George Blood, Great 78 Project, IA','https://archive.org/details/78rpm'],
+  ['Internet Archive: taperssection','/flac','b-flac','flac','Konser taper di luar koleksi band; non-komersial.','Komunitas taper','https://archive.org/details/taperssection'],
+  ['Internet Archive: opensource_audio','/flac · /non-flac','b-nonflac','non-flac','Unggahan audio komunitas; selalu cek lisensi per item.','Para pengunggah & Internet Archive','https://archive.org/details/opensource_audio'],
+  ['Wikimedia Commons','/flac','b-flac','flac','FLAC/Ogg-FLAC; hanya CC0, PD, CC BY/BY-SA.','Kontributor Wikimedia Commons','https://commons.wikimedia.org/wiki/Commons:Audio'],
+  ['ccMixter','/non-flac','b-nonflac','non-flac','Remix & sample Creative Commons dengan atribusi.','Komunitas ccMixter','https://ccmixter.org'],
+  ['Audius','/non-flac','b-nonflac','non-flac','Stream MP3 320; download hanya jika diizinkan CC.','Para artis Audius','https://audius.co'],
+  ['LibriVox','/non-flac','b-nonflac','non-flac','Audiobook public domain oleh relawan.','Relawan LibriVox','https://librivox.org'],
+  ['Library of Congress','/non-flac','b-nonflac','non-flac','National Jukebox 1900–1922, public domain AS.','Library of Congress','https://www.loc.gov/collections/national-jukebox/'],
+  ['Europeana','/non-flac','b-nonflac','non-flac','Agregator arsip Eropa (reusability=open).','Europeana & institusi penyedia','https://www.europeana.eu'],
+  ['Gallica (BnF)','/non-flac','b-nonflac','non-flac','Rekaman suara Prancis domaine public.','Bibliothèque nationale de France','https://gallica.bnf.fr'],
+  ['Jamendo','/non-flac','b-nonflac','non-flac','Katalog CC streaming-only dengan atribusi.','Para artis Jamendo','https://www.jamendo.com'],
+  ['Podcast Index','/non-flac','b-nonflac','non-flac','Indeks feed podcast; lookup saja.','Podcast Index','https://podcastindex.org'],
+  ['MusicBrainz','/meta','b-meta','meta','Metadata recording/artis/ISRC (CC0 inti).','MetaBrainz Foundation','https://musicbrainz.org'],
+  ['Deezer','/meta · /cover','b-meta','meta','Metadata, related artists, ISRC, sampul album.','Deezer','https://www.deezer.com'],
+  ['Cover Art Archive','/cover','b-cover','meta','Sampul per release MusicBrainz.','MetaBrainz & Internet Archive','https://coverartarchive.org'],
+  ['Dolby Atmos demo resmi','/atmos','b-atmos','atmos','Test tones 7.1.4/9.1.6 + trailer Amaze/Leaf (eac3_joc).','Dolby Laboratories','https://www.dolby.com/technologies/dolby-atmos/'],
+  ['Freesound ambisonics','/atmos','b-atmos','atmos','Preview MP3/OGG ambisonics CC (bukan Atmos).','Freesound & MTG UPF','https://freesound.org'],
+  ['IA binaural/ambisonics','/atmos','b-atmos','atmos','Item CC/PD binaural stereo & ambisonics.','Internet Archive','https://archive.org'],
+  ['Immersive Audio Album · 2L','link-out /atmos','b-atmos','atmos','Katalog download komersial Atmos/Auro-3D (link-out).','IAA & 2L','https://immersiveaudioalbum.com/'],
+  ['Apple · TIDAL · Amazon Spatial','link-out /atmos','b-atmos','atmos','Streaming berlangganan Atmos & 360RA (link-out).','Apple, TIDAL, Amazon','https://music.apple.com'],
+  ['DTS:X · 360RA · Auro-3D','link-out /atmos','b-atmos','atmos','Format imersif lain; katalog resmi (link-out).','DTS, Sony, Auro Technologies','https://dts.com/dts-x/']
+];
+
+function renderProviders(f='all'){
+  const rows = f === 'all' ? P : P.filter(p => p[3] === f || (f === 'non-flac' && p[1].includes('non-flac')));
+  $('#providers').innerHTML = rows.map(p =>
+    `<tr>
+      <td class="name">${p[0]}</td>
+      <td><span class="badge ${p[2]}">${p[1]}</span></td>
+      <td class="muted">${p[4]}</td>
+      <td class="muted">${p[5]}<br><a href="${p[6]}" target="_blank" rel="noopener">${p[6].replace('https://','')}</a></td>
+    </tr>`
+  ).join('');
+}
+renderProviders('all');
+
+document.querySelectorAll('#provFilters [data-filter]').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#provFilters [data-filter]').forEach(x => x.classList.remove('pill-green'));
+    btn.classList.add('pill-green');
+    renderProviders(btn.dataset.filter);
+  };
+});
+</script>
+</body>
+</html>
