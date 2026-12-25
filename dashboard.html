@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>music-crawler — Arsip Audio Legal</title>
+<meta name="description" content="Addon crawler FLAC dan non-FLAC dari katalog publik legal untuk Stash dan Laya.">
+<style>
+:root{--paper:#f3eee1;--paper2:#eae2cf;--ink:#1b1710;--mut:#6b6250;--line:#c9bda0;--red:#8a2b1d;--ochre:#b47a1e;--green:#3d6b35;--card:#faf6ea}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif}
+.mono,code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+a{color:var(--red)}a:hover{text-decoration-thickness:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{border-bottom:3px double var(--ink);padding:34px 0 22px}
+.kicker{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--red)}
+h1{font-size:clamp(42px,8vw,84px);line-height:.95;margin:8px 0 6px;font-weight:900;letter-spacing:-.02em}
+h1 em{font-style:italic;color:var(--red)}
+.lede{font-size:clamp(17px,2.4vw,21px);max-width:42em;color:#37301f}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--mut)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ochre);vertical-align:baseline;margin-right:6px}
+.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+nav a{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink);border:1px solid var(--ink);padding:6px 12px;border-radius:999px}
+nav a:hover{background:var(--ink);color:var(--paper)}
+section{padding:34px 0 8px}
+h2{font-size:clamp(26px,4vw,38px);margin:0 0 4px;line-height:1.1}
+h2 .no{color:var(--red);font-style:italic;margin-right:.35em}
+.sub{color:var(--mut);max-width:46em;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--ink);box-shadow:4px 4px 0 var(--paper2),4px 4px 0 1px var(--line);padding:18px}
+.card h3{margin:0 0 2px;font-size:22px}
+.card .path{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--red);word-break:break-all}
+.card p{margin:10px 0 14px;font-size:15px;color:#37301f}
+button{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:8px 14px;cursor:pointer}
+button:hover{background:var(--red);border-color:var(--red)}
+button.ghost{background:transparent;color:var(--ink)}
+button.ghost:hover{background:var(--paper2)}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.status div{background:var(--card);padding:14px}
+.status b{display:block;font-size:24px;line-height:1.1}
+.status span{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+form.search{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+form.search input[type=search]{flex:1 1 260px;font:inherit;font-size:18px;padding:12px 14px;background:var(--card);border:1px solid var(--ink);color:var(--ink)}
+.seg{display:flex;border:1px solid var(--ink)}
+.seg button{background:transparent;color:var(--ink);border:0;padding:12px 16px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#msg{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--mut);min-height:1.4em;margin:12px 0}
+.tracks{display:grid;gap:0;border-top:1px solid var(--ink)}
+.track{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.track img{width:64px;height:64px;object-fit:cover;border:1px solid var(--ink);background:var(--paper2)}
+.track h4{margin:0;font-size:18px;line-height:1.25}
+.track .by{color:var(--mut);font-style:italic}
+.tags{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.track audio{width:100%;max-width:520px;height:34px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;text-align:left;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:12px 10px 12px 0;vertical-align:top}
+td:first-child{font-weight:bold;white-space:nowrap}
+.where{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.06em}
+footer{border-top:3px double var(--ink);margin-top:44px;padding:22px 0 40px;color:var(--mut);font-size:14px}
+@media(max-width:640px){td:first-child{white-space:normal}.track{grid-template-columns:48px 1fr}.track img{width:48px;height:48px}table{font-size:14px}}
+</style></head><body>
+<div class="wrap">
+<header>
+<div class="kicker">Katalog publik legal · Addon Stash / Laya</div>
+<h1>music-<em>crawler</em></h1>
+<p class="lede">Satu alamat untuk mencari dan memutar audio dari arsip publik: konser taper dan piringan 78 rpm dalam FLAC, netlabel dan audiobook dalam format lossy yang dilabeli jujur, lengkap dengan sampul dan metadata. Tanpa akun berbayar, tanpa bypass, lisensi ditampilkan per lagu.</p>
+<div class="meta-row">
+<span><span class="dot" id="dot"></span><span id="healthTxt">memeriksa status layanan…</span></span>
+<span id="ver"></span><span>music-crawler.biezz.my.id</span>
+</div>
+</header>
+<nav>
+<a href="#layanan">Layanan</a><a href="#coba">Coba cari</a><a href="#provider">Provider &amp; kredit</a><a href="#pasang">Cara pasang</a><a href="/health">/health</a>
+</nav>
+
+<section id="status"><h2><span class="no">§1</span>Status layanan</h2>
+<p class="sub">Dibaca langsung dari <code>/health</code> saat halaman dibuka.</p>
+<div class="status" id="statusGrid"><div><b>—</b><span>memuat</span></div></div>
+</section>
+
+<section id="layanan"><h2><span class="no">§2</span>Lima layanan, satu domain</h2>
+<p class="sub">Salin URL-nya ke Stash Android (Settings → Add-ons) atau Laya (Sources). FLAC dan non-FLAC adalah dua addon terpisah agar kualitas tidak tercampur.</p>
+<div class="grid">
+<article class="card"><h3>FLAC</h3><div class="path">music-crawler.biezz.my.id/flac</div>
+<p>Lossless saja: konser etree, netlabel, 78 rpm/George Blood, taperssection, Wikimedia Commons. Manifest di <code>/flac/manifest.json</code>.</p>
+<button data-copy="https://music-crawler.biezz.my.id/flac">Salin URL</button></article>
+<article class="card"><h3>Non-FLAC</h3><div class="path">music-crawler.biezz.my.id/non-flac</div>
+<p>MP3/Ogg berlabel lossy apa adanya: netlabel, ccMixter, Audius, LibriVox, radio lama, arsip institusi.</p>
+<button data-copy="https://music-crawler.biezz.my.id/non-flac">Salin URL</button></article>
+<article class="card"><h3>Imersif / Atmos</h3><div class="path">music-crawler.biezz.my.id/atmos</div>
+<p>Demo resmi Dolby Atmos (butuh decoder Atmos), ambisonics/binaural CC dari Freesound &amp; Internet Archive — ambisonics bukan Atmos — plus link-out katalog IAA, 2L, Apple, TIDAL, Amazon, DTS:X, 360RA, Auro-3D. “Atmos Max” bukan format audio.</p>
+<button data-copy="https://music-crawler.biezz.my.id/atmos">Salin URL</button></article>
+<article class="card"><h3>Sampul</h3><div class="path">music-crawler.biezz.my.id/cover/</div>
+<p>Artwork saja per provider: <code>/cover/{ia|caa|deezer}/{id}</code>. Berguna walau sumbernya hanya bisa sampul.</p>
+<button data-copy="https://music-crawler.biezz.my.id/cover/">Salin URL</button></article>
+<article class="card"><h3>Metadata</h3><div class="path">music-crawler.biezz.my.id/meta/</div>
+<p><code>/meta/search</code>, <code>/meta/isrc/{isrc}</code>, <code>/meta/related/{artist}</code> dari MusicBrainz dan Deezer.</p>
+<button data-copy="https://music-crawler.biezz.my.id/meta/">Salin URL</button></article>
+</div></section>
+
+<section id="coba"><h2><span class="no">§3</span>Coba cari langsung</h2>
+<p class="sub">Pencarian uji ke endpoint yang sama dipakai Stash. Hasil pertama bisa lambat karena metadata arsip diambil saat itu juga; berikutnya dari cache.</p>
+<form class="search" id="searchForm">
+<input type="search" id="q" value="grateful dead" aria-label="Kata kunci pencarian" placeholder="artis atau judul…">
+<div class="seg" role="group" aria-label="Jenis katalog">
+<button type="button" id="segFlac" aria-pressed="true">FLAC</button>
+<button type="button" id="segNon" aria-pressed="false">Non-FLAC</button><button type="button" id="segAtmos" aria-pressed="false">Atmos</button></div>
+<button type="submit">Cari</button>
+</form>
+<p id="msg" role="status"></p>
+<div class="tracks" id="results"></div>
+</section>
+
+<section id="provider"><h2><span class="no">§4</span>Provider yang di-crawl, lisensi &amp; kredit</h2>
+<p class="sub">Setiap hasil membawa field lisensi dan tautan sumbernya. Kredit di bawah adalah atribusi untuk arsip dan komunitas yang merawat katalog ini — tanpa mereka tidak ada yang bisa di-crawl.</p>
+<div style="overflow-x:auto"><table>
+<thead><tr><th>Provider</th><th>Di mana</th><th>Isi &amp; lisensi</th><th>Kredit / sumber</th></tr></thead>
+<tbody id="providers"></tbody></table></div>
+</section>
+
+<section id="pasang"><h2><span class="no">§5</span>Cara pasang</h2>
+<p class="sub"><strong>Stash Android:</strong> Settings → Add-ons → tambah addon → tempel URL <code>https://music-crawler.biezz.my.id/flac</code> (dan <code>/non-flac</code> bila mau). <strong>Laya:</strong> Sources → tambah addon dengan URL yang sama. Alias lama <code>flac.biezz.my.id</code> tetap hidup untuk instalasi sebelumnya.</p>
+</section>
+
+<footer>
+<p>music-crawler adalah indeks dan pemutar katalog publik; file audio tetap di-host provider asalnya dan haknya tetap milik artis/arsip masing-masing. Rekaman etree hanya artis yang mengizinkan taping, distribusi non-komersial. Jangan monetisasi hasil crawl ini.</p>
+<p class="mono" style="font-size:12px">Satu binary Go stdlib di Altare · cache terbatas · tanpa akun, tanpa pelacakan</p>
+</footer>
+</div>
+<script>
+const BASE = location.protocol.startsWith('http') ? '' : 'https://music-crawler.biezz.my.id';
+const $ = s => document.querySelector(s);
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
+  try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Tersalin';}
+  catch(e){b.textContent=b.dataset.copy;}
+  setTimeout(()=>b.textContent='Salin URL',1600);
+});
+async function health(){
+  try{
+    const h=await (await fetch(BASE+'/health')).json();
+    $('#dot').className='dot '+(h.ok?'ok':'bad');
+    $('#healthTxt').textContent=h.ok?'layanan hidup':'layanan bermasalah';
+    $('#ver').textContent='versi '+h.version;
+    const p=h.providers||{},c=h.cache||{};
+    const cell=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+    $('#statusGrid').innerHTML=
+      cell(h.ok?'Hidup':'Mati','status')+
+      cell((h.collections||[]).length,'koleksi IA')+
+      cell(Object.values(p).filter(Boolean).length+'/'+Object.keys(p).length,'provider aktif')+
+      cell((c.entries??'—')+'/'+(c.max??'—'),'cache terisi')+
+      cell(c.hits??'—','cache hit')+cell(c.misses??'—','cache miss');
+  }catch(e){
+    $('#dot').className='dot bad';$('#healthTxt').textContent='status tidak terbaca';
+    $('#statusGrid').innerHTML='<div><b>—</b><span>/health tidak menjawab</span></div>';
+  }
+}
+health();
+let kind='flac';
+const seg=(k)=>{kind=k;$('#segFlac').setAttribute('aria-pressed',k==='flac');$('#segNon').setAttribute('aria-pressed',k==='non-flac');$('#segAtmos').setAttribute('aria-pressed',k==='atmos');};
+$('#segFlac').onclick=()=>seg('flac');$('#segNon').onclick=()=>seg('non-flac');
+$('#segAtmos').onclick=()=>seg('atmos');
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+$('#searchForm').onsubmit=async e=>{
+  e.preventDefault();
+  const q=$('#q').value.trim(); if(!q)return;
+  $('#msg').textContent='mencari di /'+kind+'/search …';$('#results').innerHTML='';
+  const t0=performance.now();
+  try{
+    const r=await fetch(`${BASE}/${kind}/search?q=${encodeURIComponent(q)}&limit=8`);
+    const d=await r.json();const tracks=d.tracks||[];
+    $('#msg').textContent=tracks.length?`${tracks.length} hasil · ${((performance.now()-t0)/1000).toFixed(1)} dtk`:'tidak ada hasil untuk kata kunci itu';
+    $('#results').innerHTML=tracks.map(t=>`<article class="track">
+      <img src="${esc(t.artworkURL||'')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div><div class="tags">${esc(t.format||'')} · ${esc(t.audioQuality||'')}${t.immersiveFormat?' · '+esc(t.immersiveFormat)+' '+esc(t.layout||''):''}${t.decoderRequired?' · decoder: '+esc(t.decoderRequired):''}</div>
+      <h4>${esc(t.title||'Tanpa judul')}</h4>
+      <div class="by">${esc(t.artist||'')} — ${esc(t.album||'')}</div>
+      <div style="font-size:13px">${t.licenseURL?`<a href="${esc(t.licenseURL)}">lisensi</a> · `:''}${t.sourceURL?`<a href="${esc(t.sourceURL)}">sumber</a>`:''}</div>
+      ${t.streamURL?`<audio controls preload="none" src="${esc(t.streamURL)}"></audio>`:''}
+      </div></article>`).join('');
+  }catch(err){$('#msg').textContent='pencarian gagal: '+err.message;}
+};
+const P=[
+['Internet Archive — etree','/flac','Konser taper artis yang mengizinkan perekaman; bukan CC, non-komersial, lisensi per item sering kosong.','Live Music Archive & komunitas taper — archive.org/details/etree','https://archive.org/details/etree'],
+['Internet Archive — netlabels','/flac · /non-flac','Rilis netlabel, mayoritas Creative Commons per item; baca licenseURL tiap lagu.','Para netlabel & Internet Archive — archive.org/details/netlabels','https://archive.org/details/netlabels'],
+['Internet Archive — 78rpm & George Blood','/flac','Transfer piringan 78 rpm FLAC 24-bit; pra-1923 public domain AS, sisanya per item.','George Blood, Great 78 Project, Internet Archive','https://archive.org/details/78rpm'],
+['Internet Archive — taperssection','/flac','Konser taper di luar koleksi band; izin trading per artis, non-komersial.','Komunitas taper — archive.org/details/taperssection','https://archive.org/details/taperssection'],
+['Internet Archive — opensource_audio','/flac · /non-flac','Unggahan audio komunitas; lisensi sangat bervariasi, selalu cek per item.','Para pengunggah & Internet Archive','https://archive.org/details/opensource_audio'],
+['Wikimedia Commons','/flac','FLAC/Ogg-FLAC; hanya CC0, public domain, CC BY/BY-SA yang lolos filter, NC/ND ditolak.','Para kontributor Wikimedia Commons','https://commons.wikimedia.org/wiki/Commons:Audio'],
+['ccMixter','/non-flac','Remix dan sample Creative Commons; download sesuai lisensi per track + atribusi.','Komunitas ccMixter — ccmixter.org','https://ccmixter.org'],
+['Audius','/non-flac','Stream MP3 320; default All Rights Reserved, download hanya bila diizinkan artis + lisensi CC.','Para artis Audius — audius.co','https://audius.co'],
+['LibriVox','/non-flac','Audiobook teks public domain, rekaman relawan didedikasikan ke public domain.','Relawan LibriVox — librivox.org','https://librivox.org'],
+['Library of Congress','/non-flac','National Jukebox 1900–1922, public domain AS, MP3; hak per item dibaca sebelum disajikan.','Library of Congress — loc.gov','https://www.loc.gov/collections/national-jukebox/'],
+['Europeana','/non-flac','Agregator arsip Eropa; hanya reusability=open (PD/CC0/CC BY/CC BY-SA), file di institusi asal.','Europeana & institusi penyedia — europeana.eu','https://www.europeana.eu'],
+['Gallica (BnF)','/non-flac','Rekaman suara Prancis; hanya record domaine public dengan URL audio langsung.','Bibliothèque nationale de France — gallica.bnf.fr','https://gallica.bnf.fr'],
+['Jamendo','/non-flac','Katalog CC besar; streaming saja, syarat API melarang cache/offline, atribusi artis + Jamendo.','Para artis Jamendo — jamendo.com','https://www.jamendo.com'],
+['Podcast Index','/non-flac','Indeks feed podcast; episode milik publisher, layanan ini hanya lookup, bukan proxy katalog.','Podcast Index — podcastindex.org','https://podcastindex.org'],
+['MusicBrainz','/meta','Metadata recording/artis/ISRC; data inti CC0, tag CC BY-NC-SA.','MetaBrainz Foundation & komunitas editor','https://musicbrainz.org'],
+['Deezer','/meta · /cover','Metadata, related artists, ISRC, sampul album dari API publik Deezer.','Deezer — deezer.com','https://www.deezer.com'],
+['Cover Art Archive','/cover','Sampul per release MusicBrainz; hak gambar milik pemegang hak masing-masing.','MetaBrainz & Internet Archive','https://coverartarchive.org'],
+['SoundCloud · British Library · Folkways','link-out','Tidak di-crawl: tautan ke player/katalog resmi saja, sesuai syarat masing-masing.','SoundCloud, British Library, Smithsonian Folkways','https://soundcloud.com'],
+['Dolby Atmos demo resmi','/atmos','Test tones 7.1.4/9.1.6 + trailer Amaze/Leaf dari download.dolby.com, E-AC-3 JOC; butuh decoder Atmos, tidak diputar sebagai Atmos di Stash.','Dolby Laboratories — dolby.com/technologies/dolby-atmos','https://www.dolby.com/technologies/dolby-atmos/'],
+['Freesound ambisonics','/atmos','Rekaman ambisonics Creative Commons saja (token API server); preview MP3/OGG, original ambisonics via OAuth2 di Freesound. Ambisonics bukan Atmos.','Komunitas Freesound & Music Technology Group (UPF) — freesound.org','https://freesound.org'],
+['Internet Archive — binaural/ambisonics','/atmos','Hanya item dengan licenseurl Creative Commons/public domain; binaural stereo headphone, ambisonics butuh decoder ambisonics.','Para pengunggah & Internet Archive','https://archive.org'],
+['Immersive Audio Album · 2L','link-out /atmos','Katalog download komersial Atmos TrueHD/Auro-3D; tidak di-crawl, beli di toko resmi.','Immersive Audio Album; 2L (Lindberg Lyd)','https://immersiveaudioalbum.com/'],
+['Apple · TIDAL · Amazon Spatial','link-out /atmos','Streaming Dolby Atmos & 360 Reality Audio berlangganan; link-out pencarian resmi saja.','Apple, TIDAL, Amazon','https://music.apple.com'],
+['DTS:X · 360 Reality Audio · Auro-3D','link-out /atmos','Format imersif saingan Atmos; katalog/perangkat resmi saja, butuh decoder masing-masing. “Atmos Max” bukan format.','DTS/Xperi, Sony, Auro Technologies','https://dts.com/dts-x/'],
+];
+$('#providers').innerHTML=P.map(p=>`<tr><td>${p[0]}</td><td class="where">${p[1]}</td><td>${p[2]}</td><td>${p[3]}<br><a href="${p[4]}">${p[4].replace('https://','')}</a></td></tr>`).join('');
+</script></body></html>
